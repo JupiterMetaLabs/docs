@@ -322,7 +322,7 @@ gtag('config', 'G-8N3L9Z2Z9X');
       "name": "How do I buy JMDT tokens?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "When JMDT mainnet tokens go live, they are available for purchase on Coinstore (JMDT/USDT pair)."
+        "text": "When JMDT mainnet tokens go live, they are available for purchase on Coinstore (JMDT/USDT pair) and trade on PancakeSwap v3 on BNB Chain."
       }
     }
   ]

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 
-const DISMISS_KEY = 'jmdt_listing_notice_dismissed_v4';
+const DISMISS_KEY = 'jmdt_listing_notice_dismissed_v5';
 
 /**
- * Anti-scam listing notice: JMDT trades only on Coinstore. Standard closable
+ * Anti-scam listing notice: JMDT trades only on Coinstore and, on BNB Chain,
+ * on PancakeSwap v3 at one official token address. Standard closable
  * warning ribbon fixed at the bottom of the viewport — same style and copy
  * as jmdt.io, explorer.jmdt.io and faucet.jmdt.io. Inline-styled (the docs
  * site has no Tailwind); dismissal persists in localStorage.
@@ -74,7 +75,7 @@ export default function ListingNotice() {
           <span style={{ color: '#ECAA62', fontWeight: 700, textTransform: 'uppercase' }}>
             Official listing notice:
           </span>{' '}
-          JMDT is listed only on{' '}
+          JMDT is listed on{' '}
           <a
             href="https://www.coinstore.com/spot/JMDTUSDT"
             target="_blank"
@@ -83,8 +84,19 @@ export default function ListingNotice() {
           >
             Coinstore
           </a>{' '}
-          (JMDT/USDT). We have no other pairs on any CEX or DEX — treat any other listing, liquidity pool,
-          presale, or airdrop claiming to be JMDT as a scam. Verify links via our official channels.
+          (JMDT/USDT) and trades on{' '}
+          <a
+            href="https://pancake.xyz/swap?inputCurrency=0x55d398326f99059fF775485246999027B3197955&outputCurrency=0x9597CbD05f0c3A15D322F66b7D036D561e5dD76d&chainId=56"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: '#ffffff', textDecoration: 'underline', textDecorationColor: 'rgba(236,170,98,0.5)' }}
+          >
+            PancakeSwap v3
+          </a>{' '}
+          on BNB Chain, where the only JMDT token is{' '}
+          <span style={{ color: '#ffffff', wordBreak: 'break-all' }}>0x9597CbD05f0c3A15D322F66b7D036D561e5dD76d</span>. Treat any other exchange listing, token
+          address, liquidity pool, presale, or airdrop claiming to be JMDT as a scam. Verify links via our official
+          channels.
         </p>
         <button
           onClick={dismiss}
