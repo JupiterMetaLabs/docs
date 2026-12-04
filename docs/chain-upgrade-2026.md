@@ -70,3 +70,23 @@ curl -s -X POST https://mainnetrpc.jmdt.io -H "Content-Type: application/json" \
 If you have questions about a specific account, contact
 [jmdt@jupitermeta.io](mailto:jmdt@jupitermeta.io) or ask in the
 [Telegram community](https://t.me/jmdtblockchain).
+
+---
+
+## Network upgrade at block 24,800 {#network-upgrade-at-block-24800}
+
+A later, smaller upgrade took effect on JMDT mainnet at **block 24,800**.
+
+From this block, the block hash also covers the block's **coinbase**, **zkVM address** and **timestamp**, not only its transactions. Hashes of blocks before 24,800 are unchanged.
+
+**No action is needed** for accounts, balances or transactions.
+
+| | Before block 24,800 | From block 24,800 |
+|---|---|---|
+| Block hash covers | the block's transactions | the block's transactions, coinbase, zkVM address and timestamp |
+| Existing block hashes | unchanged | n/a |
+| Accounts, balances, transactions | unchanged | unchanged |
+
+Who should take note: anyone who **recomputes or verifies block hashes themselves** (for example an indexer or a light verifier) must include the coinbase, zkVM address and timestamp for blocks from 24,800 onwards. If you only read block hashes from a node or the explorer, nothing changes for you.
+
+On the [explorer](https://explorer.jmdt.io), block pages from 24,800 onwards carry a note under the block hash.
