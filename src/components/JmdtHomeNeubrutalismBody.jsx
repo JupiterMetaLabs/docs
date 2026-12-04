@@ -210,7 +210,7 @@ export default function JmdtHomeNeubrutalismBody() {
                 aria-label="Trade JMDT/USDT on Coinstore"
                 className="homeChipVenue"
               >
-                <img src="/img/coinstore_logo.png" alt="Coinstore" style={{ height: 12, width: 'auto', display: 'block' }} />
+                <img src="/img/coinstore_logo.png" alt="Coinstore" style={{ height: 18, width: 'auto', display: 'block' }} />
               </a>
               <span className="homeListingPair">JMDT/USDT</span>
             </div>
