@@ -23,6 +23,7 @@ module.exports = {
         'zk',
         'transaction-lifecycle',
         'did',
+        'did-jmdt-method',
         'tokenomics',
         {
           type: 'category',
