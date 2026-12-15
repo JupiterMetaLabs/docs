@@ -22,17 +22,18 @@ are rejected. Upgrading to v2.0 is required to validate, propose, or serve the n
 
 v2.0 is a protocol-level upgrade, not a drop-in binary swap:
 
-- **AVC consensus** — consensus moved to Asynchronous Validation Consensus: VRF-selected
-  buddy committees over the authenticated validator set, two-phase BFT (PREPARE/COMMIT)
-  with BLS aggregate signatures, and a `(2n+2)/3` (≥⅔ supermajority) quorum. See
+- **AVC consensus** — consensus moved to Asynchronous Validation Consensus: per-block
+  committees, two-phase BFT (PREPARE/COMMIT) with BLS aggregate signatures, and a
+  ⌈2n/3⌉ quorum. See
   [AVC Consensus →](/docs/bft).
 - **Gossip propagation** — transaction, vote, and block dissemination moved to
   GossipSub-based propagation with Bloom-filter deduplication.
 - **State-consistency upgrades** — WAL-first block commits (a finalised block is durable
   before it is acknowledged) and Merkle-verified FastSync for nodes joining or catching
   up with the network.
-- **Transaction pipeline** — sender-affinity mempool routing, price-and-nonce selection,
-  and external ordering via the Espresso Sequencer (namespace 7000700). See
+- **Transaction pipeline** — sender-affinity mempool routing. (v2.0 also routed ordering
+  through the Espresso sequencer; that path has since been retired, and blocks are now
+  built by [Ordo](/docs/ordo).) See
   [Transaction Lifecycle →](/docs/transaction-lifecycle).
 
 Because the consensus message format changed, v1.x and v2.0 nodes do not interoperate.

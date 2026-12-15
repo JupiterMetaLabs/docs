@@ -222,6 +222,20 @@ JMDN's RPC layer accepts **EIP-1559 Type 2 transactions** in addition to legacy 
 
 No client-side changes are needed for wallets or SDKs that already support EIP-1559 on Ethereum mainnet.
 
+:::info JMDT does not use a market base fee
+Type 2 transactions are accepted, but the price follows a fixed rule: the base price is **35 gwei** per unit of gas, and a type-2 transaction pays `min(maxFeePerGas, 35 gwei + tip)`. The fee charged is the gas **limit** multiplied by the effective gas price; unused gas is not refunded, and receipts report the gas actually used separately. The per-transaction gas limit is 30,000,000. See [Architecture → Fees](/docs/architecture#fees).
+:::
+
+## JMDT-specific methods
+
+| Method | Purpose |
+|---|---|
+| `jmdt_getBlockHashes` | Hashes for a range of block heights |
+| `jmdt_getCertifiedBlock` | A block together with its consensus certificate, to read its finality |
+| `jmdt_getTransactionStatus` | The stage a transaction has reached |
+
+Unsupported methods return the standard `-32601` error.
+
 ## eth_getTransactionsByAddress {#eth_gettransactionsbyaddress}
 
 Returns paginated transactions — both sent and received — for a given address, backed by JMDN's SQLite address→transaction index.

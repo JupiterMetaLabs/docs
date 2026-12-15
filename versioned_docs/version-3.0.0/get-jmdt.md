@@ -8,7 +8,7 @@ keywords: [get JMDT, buy JMDT, JMDT token, Coinstore JMDT, PancakeSwap JMDT, JMD
 
 # How to Get JMDT
 
-> *The Truth Layer for Verifiable Information — JMDT is the native token powering the JMDT Layer 2 network.*
+> JMDT is the native coin of the JMDT Layer 2 network.
 
 JMDT is the utility token of the JMDT Layer 2 — used for gas fees, L2 commitments, and accessing enterprise data services. You can acquire JMDT on mainnet via a centralised exchange, or claim testnet tokens from the faucet.
 
@@ -60,7 +60,7 @@ If you are a developer building on JMDT or testing node operations, you can clai
 
 1. Connect your EVM-compatible wallet
 2. Request a testnet JMDT allocation
-3. Start testing smart contracts, DID flows, and enterprise DAG integrations on the JMDT testnet
+3. Start testing smart contracts and integrations on the JMDT testnet
 
 ---
 
@@ -71,8 +71,7 @@ Once you have JMDT, here is what you can do with it:
 | Use Case | Description |
 |---|---|
 | **Gas fees** | Pay for transactions on the JMDT Layer 2 |
-| **Enterprise access** | Pay for enterprise DAG node allocations and data services |
-| **DeFi** | Use JMDT in DeFi protocols built on the JMDT L2 |
+| **Smart contracts** | Use JMDT in contracts deployed on the JMDT L2 |
 
 For full token economics, see [Tokenomics →](/docs/tokenomics).
 

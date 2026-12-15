@@ -16,8 +16,12 @@
       "label": "Core Components",
       "collapsed": false,
       "items": [
-        "zk",
         "transaction-lifecycle",
+        "bft",
+        "node-selection",
+        "ordo",
+        "zk",
+        "settlement",
         "did",
         "did-jmdt-method",
         "tokenomics",
@@ -29,9 +33,7 @@
             "jmdt-node",
             "running-a-node",
             "docker",
-            "node-selection",
             "avc",
-            "bft",
             "sequencer",
             "block",
             "block-gRPC",
@@ -81,7 +83,7 @@
     },
     {
       "type": "category",
-      "label": "Use Cases",
+      "label": "Applications",
       "collapsed": false,
       "items": [
         "use-cases"

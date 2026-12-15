@@ -19,7 +19,7 @@ This starts:
 
 ### ProcessBlock
 
-Processes a ZK block through consensus and stores it.
+Processes a block through AVC consensus and stores it. This is the method [Ordo](/docs/ordo), the block builder, calls to submit each block together with its Auspex proof.
 
 **gRPC Method:** `BlockService.ProcessBlock`
 

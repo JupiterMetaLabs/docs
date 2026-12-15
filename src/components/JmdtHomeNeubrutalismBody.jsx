@@ -55,39 +55,39 @@ const MISSION_PILLARS = [
   {
     number: '01',
     title: 'Multi-Layer Stack',
-    description: 'L1 security, L2 zkRollups for scalability, and L3 DAG-based networks for lightning-fast finality.',
+    description: 'Ethereum for settlement, the JMDT Layer 2 network for execution and consensus, and Layer 3 applications on top.',
   },
   {
     number: '02',
-    title: 'Zero-Knowledge Innovation',
-    description: 'zk-STARK proof systems enable privacy-preserving verification without compromising security.',
+    title: 'STARK Data-Integrity Proofs',
+    description: 'Auspex, an in-house STARK prover, makes committed block data tamper-evident. No trusted setup.',
   },
   {
     number: '03',
     title: 'Self-Sovereign Identity',
-    description: 'W3C-compliant DID framework keeps your identity and data on your device — always.',
+    description: 'Every account has a pseudonymous did:jmdt identifier bound to its key pair.',
   },
 ];
 
 const STACK_CARDS = [
   {
     level: 'L3',
-    title: 'DAG Data Store',
-    description: 'High-performance execution layer with directed acyclic graph structure.',
+    title: 'Applications',
+    description: 'SuperJ and Hercules share a data lake (work in progress). The Layer 3 DAG is planned.',
     color: 'var(--nb-yellow)',
     Icon: IconDAG,
   },
   {
     level: 'L2',
-    title: 'zkRollups',
-    description: 'Scalability layer utilizing zero-knowledge proofs for batch processing.',
+    title: 'JMDT Network',
+    description: 'EVM-compatible Layer 2 with AVC consensus, the Ordo block builder and Auspex proofs.',
     color: 'var(--nb-blue)',
     Icon: IconZKRollups,
   },
   {
     level: 'L1',
     title: 'Ethereum',
-    description: 'Foundation layer providing ultimate security and final settlement.',
+    description: 'Settlement layer: JMDTSettlement records committed ranges of JMDT blocks.',
     color: 'var(--nb-orange)',
     Icon: IconEthereum,
   },
@@ -95,57 +95,69 @@ const STACK_CARDS = [
 
 const LATEST_INSIGHTS = [
   { label: 'INTRODUCTION', href: '/docs/intro', desc: 'Overview of JMDT' },
-  { label: 'ARCHITECTURE', href: '/docs/architecture', desc: 'Three-layer design' },
-  { label: 'AVC CONSENSUS', href: '/docs/avc', desc: 'Consensus mechanism' },
-  { label: 'ZK PROOFS', href: '/docs/zk', desc: 'ZK-Rollup details' },
-  { label: 'IDENTITY', href: '/docs/did', desc: 'DID & W3C Standards' },
+  { label: 'ARCHITECTURE', href: '/docs/architecture', desc: 'System architecture' },
+  { label: 'AVC CONSENSUS', href: '/docs/bft', desc: 'Consensus mechanism' },
+  { label: 'PROOFS', href: '/docs/zk', desc: 'Auspex STARK proofs' },
+  { label: 'IDENTITY', href: '/docs/did', desc: 'did:jmdt identifiers' },
   { label: 'SMART CONTRACTS', href: '/docs/smart-contract', desc: 'EVM deployment' },
 ];
 
 const FAQ_ITEMS = [
   {
-    q: "What is JMDT's L3 DAG architecture?",
-    a: "JMDT (Jupiter Meta Data Token) uses a Layer 3 Directed Acyclic Graph (DAG) architecture. Unlike linear blockchains, the DAG enables asynchronous verification and parallel processing, delivering ultra-high throughput and fast finality for real-time, high-frequency use cases.",
+    q: "What is JMDT?",
+    a: "JMDT (Jupiter Meta Data Token) is the native coin and the name of an EVM-compatible Layer 2 network that settles to Ethereum, operated by Jupiter Meta Labs. Blocks are built by Ordo, finalised by a committee of up to seven JMDN nodes using Asynchronous Validation Consensus (AVC), stored in ThebeDB and proved by Auspex, an in-house STARK prover.",
   },
   {
-    q: 'How does Zero-Knowledge DID protect my privacy?',
-    a: 'JMDT combines W3C-standard decentralized identity (DID) with zero-knowledge verification. This allows credentials to be validated without exposing personal data, so users can authenticate and share attestable proofs while keeping sensitive details off-chain.',
+    q: "Is JMDT compatible with Ethereum/EVM?",
+    a: "Yes. JMDT runs an EVM with all forks up to Shanghai behind a standard Ethereum JSON-RPC interface, so MetaMask, ethers, viem, Foundry and Hardhat work without changes. Contracts compiled for the shanghai target run unchanged. Cancun features such as transient storage and blob transactions are not available yet.",
   },
   {
-    q: 'What are the main utilities of the JMDT Token?',
-    a: 'The JMDT token is used to power the data economy: converting user-approved behavioral signals and app-level insights into verifiable, tradeable on-chain value. This supports incentives for authentic data contributions and privacy-first verification across the JMDT ecosystem.',
+    q: "What is Ordo?",
+    a: "Ordo is Jupiter Meta Labs' block builder for JMDT, formerly called the Orchestrator. It takes pending transactions from the Mempool Routing Engine, forms blocks, obtains a proof of each block from Auspex, submits blocks to JMDN for consensus, and commits ranges of blocks to Ethereum.",
   },
   {
-    q: 'Is JMDT compatible with Ethereum/EVM?',
-    a: 'Yes. JMDT is fully EVM-compatible, meaning existing Ethereum smart contracts can be deployed on JMDT without modification.',
+    q: "How does AVC consensus work?",
+    a: "For each block a committee of up to seven JMDN nodes is seated. The committee runs two phases, PREPARE and COMMIT, and a phase succeeds when at least two thirds of the committee (rounded up; 5 of 7) have signed. Votes are BLS signatures aggregated into one certificate per block.",
   },
   {
-    q: 'What makes JMDT different from L2 solutions like Polygon or Optimism?',
-    a: 'JMDT combines ZK privacy, DID-based self-sovereign identity, and a dedicated Layer 3 DAG execution architecture alongside its asynchronous validation consensus. This focuses on verifiable data, privacy-preserving identity, and high-throughput finality beyond typical L2 rollup-only stacks.',
+    q: "What do JMDT's STARK proofs prove?",
+    a: "Auspex proofs are data-integrity proofs: they show that a range of blocks is correctly hash-linked and that each block's hash is computed from its transactions. They do not yet prove signature validity, state transitions or EVM execution. Validity proofs are on the roadmap.",
   },
   {
-    q: "What is 'On-Device AI' in the JMDT ecosystem?",
-    a: "On-device AI runs locally on users' devices to generate insights and zk-attestable analytics without sending raw user data to the network. This helps preserve privacy while enabling edge analytics and proof-backed outcomes.",
+    q: "How does JMDT settle to Ethereum?",
+    a: "The JMDTSettlement contract on Ethereum mainnet records committed ranges of JMDT blocks. It accepts a batch when three of four committee attesters sign it. It does not verify the STARK on chain today; on-chain verification is on the roadmap.",
   },
   {
-    q: 'Can enterprises use JMDT for KYC compliance?',
-    a: 'Yes. Enterprises can leverage DID and zero-knowledge verification to confirm identities and credentials without exposing personal data. This supports compliance-first workflows while reducing privacy risk from unnecessary PII disclosure.',
+    q: "How are fees calculated on JMDT?",
+    a: "JMDT charges a fixed base price of 35 gwei per unit of gas instead of a market base fee. A type-2 transaction pays the lower of maxFeePerGas and 35 gwei plus tip. The fee is the gas limit multiplied by the effective gas price, and unused gas is not refunded.",
   },
   {
-    q: 'Is the JMDT network secure against quantum computing?',
-    a: 'JMDT\u2019s zk-STARK proof layer is hash-based and believed to resist quantum attacks, and node transport uses post-quantum hybrid key exchange. Signatures are classical today, as on other EVM chains; a post-quantum migration programme and TLA+ formal modelling of the consensus protocol are underway.',
+    q: "What is the supply of JMDT?",
+    a: "The supply is fixed at 1,000,000,000 JMDT. The protocol issues no new tokens, and rewards come only from transaction fees.",
   },
   {
-    q: 'How do I set up the JMDT Testnet in my wallet?',
-    a: 'To add JMDT Testnet to an EVM wallet, use RPC URL https://testnetrpc.jmdt.io and Chain ID 8000800 (Network name: JMDT Testnet, Currency symbol: tJMDT, Block explorer: https://explorer.jmdt.io/testnet). After saving, switch your wallet to the Testnet network. Testnet tokens (tJMDT, 1 trillion pre-mined) are free and carry no value.',
+    q: "What is a did:jmdt identifier?",
+    a: "Every JMDT account has a decentralised identifier of the form did:jmdt:<issuer>:<address>, created when the account first receives a transfer. It is a pseudonymous handle bound to a key pair and carries no personal data. Identity verification is performed by applications such as SuperJ.",
   },
   {
-    q: 'Where can I get Testnet JMDT tokens?',
-    a: 'Testnet JMDT tokens (tJMDT) are free via the JMDT Faucet at https://faucet.jmdt.io — connect a wallet or paste your address to claim tokens for development and testing.',
+    q: "Is the JMDT network secure against quantum computing?",
+    a: "Auspex proofs rest only on hash functions and the FRI protocol. The signatures used in consensus (BLS on BN256) and by settlement attesters (secp256k1 ECDSA) are not post-quantum today; replacing them with post-quantum signature schemes is on the roadmap, targeted for completion by Q2 2027.",
   },
   {
-    q: 'How do I buy JMDT tokens?',
-    a: 'When JMDT mainnet tokens go live, they are available for purchase on Coinstore (JMDT/USDT pair) and trade on PancakeSwap v3 on BNB Chain.',
+    q: "Are staking, governance and the Layer 3 DAG live?",
+    a: "No. Staking and slashing are built and opt-in but not enabled yet. On-chain governance is not implemented; the Jupiter Meta Labs Foundation governs the protocol today. The Layer 3 DAG is planned; SuperJ and Hercules run as Layer 3 applications sharing a data lake that is work in progress.",
+  },
+  {
+    q: "How do I set up the JMDT Testnet in my wallet?",
+    a: "To add JMDT Testnet to an EVM wallet, use RPC URL https://testnetrpc.jmdt.io and Chain ID 8000800 (Network name: JMDT Testnet, Currency symbol: tJMDT, Block explorer: https://explorer.jmdt.io/testnet). After saving, switch your wallet to the Testnet network. Testnet tokens (tJMDT, 1 trillion pre-mined) are free and carry no value.",
+  },
+  {
+    q: "Where can I get Testnet JMDT tokens?",
+    a: "Testnet JMDT tokens (tJMDT) are free via the JMDT Faucet at https://faucet.jmdt.io — connect a wallet or paste your address to claim tokens for development and testing.",
+  },
+  {
+    q: "How do I buy JMDT?",
+    a: "JMDT is available on Coinstore (JMDT/USDT pair) and trades on PancakeSwap v3 on BNB Chain.",
   },
 ];
 
@@ -239,9 +251,8 @@ export default function JmdtHomeNeubrutalismBody() {
               <div className="homeStatementDivider" />
 
               <p className="homeStatementLead">
-                Enterprises <span className="stHighlight">Access</span> Authentic <span className="stHighlight">Insights</span>.<br />
-                <span className="stHighlight">Privacy</span> Is Absolute – <span className="stHighlight">Built On</span> ZK<br />
-                Proofs And Self-<span className="stHighlight">Sovereign</span> Identity.
+                Enterprises <span className="stHighlight">Access</span> Verified <span className="stHighlight">Insights</span>.<br />
+                <span className="stHighlight">Privacy</span> Is Preserved <span className="stHighlight">By Design</span>.
               </p>
 
               <div className="homeStatementDivider" />
@@ -266,8 +277,8 @@ export default function JmdtHomeNeubrutalismBody() {
                   </span>
                   <span className="homeIconRowTitle">
                     <ScrambleText
-                      text="ZK Privacy, End-To-End"
-                      highlight="Privacy,"
+                      text="STARK Integrity Proofs"
+                      highlight="Integrity"
                       baseColor="#A2A2A2"
                       highlightColor="#FFFFFF"
                     />

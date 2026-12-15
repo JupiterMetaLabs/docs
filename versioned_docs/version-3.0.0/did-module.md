@@ -21,7 +21,7 @@ The DID module handles:
 Provides gRPC service for DID operations:
 
 **Service Methods:**
-- `RegisterDID`: Register a new DID with public key
+- `RegisterDID`: **Retired** — returns `Unimplemented`. A DID record is created automatically when an account first receives a transfer
 - `GetDID`: Retrieve DID information by identifier
 - `ListDIDs`: List all DIDs with pagination
 - `GetDIDStats`: Get statistics about the DID system
@@ -39,7 +39,11 @@ Defines gRPC service and message types:
 
 ## Key Functions
 
-### Register DID
+### Register DID (retired)
+
+:::caution Retired
+`RegisterDID` is retired and returns `Unimplemented`. There is no registration transaction: a node creates the DID record when an account first receives a transfer. The code below is kept for historical reference. See [Decentralised identity](/docs/did).
+:::
 
 ```go
 // Register a new DID
@@ -98,7 +102,9 @@ import "gossipnode/DID"
 err := DID.StartDIDServer(host, "localhost:15052", accountsClient)
 ```
 
-### Registering a DID
+### Registering a DID (retired)
+
+This call is retired and returns `Unimplemented`; it is shown for historical reference only.
 
 ```bash
 # Via gRPC client

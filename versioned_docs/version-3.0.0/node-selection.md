@@ -2,50 +2,44 @@
 id: node-selection
 title: Committee Selection
 sidebar_label: Committee Selection
-description: How JMDT's AVC consensus selects validator committees — VRF-based randomised selection over an authenticated validator set, weighted by seed-node reputation.
-keywords: [node selection, committee selection, VRF, buddy nodes, AVC, JMDT consensus, validator committee]
+description: How JMDT's AVC consensus seats a committee of up to seven JMDN nodes for each block — from a signed snapshot of eligible nodes and a seed built from an entropy epoch, the previous block hash, the block height and the round's period.
+keywords: [committee selection, AVC, JMDT consensus, validator committee, seed nodes, RANDAO, VDF, reputation]
 ---
 
 # Committee Selection
 
-> How AVC chooses who validates each block — randomised, verifiable, and Sybil-resistant.
+For each block, AVC seats a committee of up to **n = 7** JMDN nodes. Every node derives the same committee independently, so no message exchange is needed to agree on who votes.
 
-Every consensus round, JMDT's **Asynchronous Validation Consensus (AVC)** selects a **buddy committee** of *k* validators to validate and vote on the proposed block. Selection is designed so that no party — including the block proposer — can predict or steer who validates a given block.
+## How selection works — **LIVE**
 
----
+1. A **seed authority** publishes a signed snapshot of eligible nodes.
+2. Each node builds a selection seed from:
+   - an entropy epoch (RANDAO and VDF output),
+   - the previous block hash,
+   - the block height,
+   - the round's period.
+3. Each node derives the committee from the snapshot and that seed.
 
-## How Selection Works
+If fewer than n nodes are eligible, all of them are seated.
 
-- **Authenticated validator set** — committees are drawn only from validators registered and authenticated on the network; unknown or unverified peers are never eligible.
-- **VRF-based randomisation** — a Verifiable Random Function drives committee choice, making selection unpredictable in advance yet verifiable after the fact.
-- **Reputation weighting** — Seed Node feedback adjusts selection weight over time: reliable validators gain standing, while misbehaving or unreliable nodes are penalised.
-- **Geo-diversity and Sybil resistance** — selection considers network diversity (e.g. provider/ASN spread) so that committees cannot be dominated by co-located or duplicated identities.
-
-## Committee Properties
+## Committee properties
 
 | Property | Value |
 |---|---|
-| Committee size | *k* validators per round (protocol-configured) |
-| Quorum for acceptance | `(2n+2)/3` — a ≥⅔ supermajority over the authenticated committee size *n* |
-| Equivocation handling | Conflicting votes from the same validator are detected and rejected |
-| Verifiability | VRF outputs are publicly verifiable against the validator's public key |
+| Committee size | Up to 7 nodes per block |
+| Selection weights | Uniform: every eligible node has weight 1 |
+| Quorum | ⌈2n/3⌉ of the seated committee (5 of 7) |
+| Keys | BLS on BN256; each key in the snapshot must be registered with a proof of possession |
+| On a failed round | The period is incremented and a fresh committee is derived from the new period |
 
-## Why Random Committees?
+## Reputation
 
-Fixed validator sets create predictable targets for bribery, denial-of-service, and cartel formation. Randomised per-round committees mean:
+A reputation score is kept per node: it starts at 0.5, decays by 0.1 per epoch and is bounded to [0.1, 1.0]. The score is **recorded and observed, but it does not influence selection or vote counting today**.
 
-- An attacker cannot know in advance which nodes to target or corrupt
-- No standing "leader class" accumulates outsized influence
-- Failed or slow validators are naturally rotated out by reputation weighting
-
-## Relationship to Consensus
-
-Committee selection is stage one of every AVC round. Once the committee is chosen, the two-phase BFT flow (PREPARE/COMMIT with BLS aggregate signatures) takes over — see [AVC Consensus →](/docs/bft) for the full protocol, quorum math, and finality flow.
-
----
+Feeding the observed reputation score into committee selection is **PLANNED** for Q1 2027; see the [roadmap](/docs/roadmap).
 
 ## Related
 
-- [AVC Consensus →](/docs/bft) — the full consensus protocol
-- [AVC Module →](/docs/avc) — module-level reference
-- [Running a Node →](/docs/running-a-node) — join the validator set
+- [AVC consensus](/docs/bft) — the full protocol and quorum
+- [AVC module reference](/docs/avc)
+- [Running a node](/docs/running-a-node)

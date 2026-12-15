@@ -101,7 +101,7 @@ module.exports = {
         geminiApiKey: process.env.GEMINI_API_KEY || 'DT_GEMINI_API_KEY_PLACEHOLDER',
     },
 
-    tagline: 'Scalable, Privacy-Preserving Layer 2 Blockchain',
+    tagline: 'EVM-compatible Layer 2 network that settles to Ethereum',
     url: 'https://docs.jmdt.io',
     baseUrl: '/',
     onBrokenLinks: 'warn',
@@ -189,8 +189,8 @@ module.exports = {
 
         // ── SEO: Global default meta tags injected on every page ─────────────
         metadata: [
-            { name: 'description', content: 'JMDT is an Ethereum Layer 2 blockchain with Zero-Knowledge Proofs, Decentralized Identity (DID), and AVC consensus for privacy, scalability, and security.' },
-            { name: 'keywords', content: 'JMDT, Jupiter Meta Data Token, Ethereum Layer 2, ZK Proofs, Zero-Knowledge Proofs, Decentralized Identity, DID, L2 Blockchain, zk-rollups, AVC, smart contracts, Web3, privacy blockchain, scalable blockchain' },
+            { name: 'description', content: 'JMDT is an EVM-compatible Layer 2 network that settles to Ethereum, with AVC consensus, the Ordo block builder, ThebeDB storage and Auspex STARK data-integrity proofs.' },
+            { name: 'keywords', content: 'JMDT, Jupiter Meta Data Token, Ethereum Layer 2, EVM, AVC, Ordo, Auspex, STARK proofs, ThebeDB, Decentralized Identity, DID, L2 Blockchain, smart contracts, Web3' },
             { name: 'author', content: 'JupiterMetaLabs' },
             { name: 'robots', content: 'index, follow' },
             // Open Graph defaults for all doc pages

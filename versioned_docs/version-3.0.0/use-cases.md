@@ -1,107 +1,77 @@
 ---
 id: use-cases
-title: Use Cases
-sidebar_label: Use Cases
-description: Real-world use cases for JMDT — from consumer identity and reward monetisation via SuperJ, to enterprise data collaboration, AI-driven analytics, DeFi, and compliance-first applications.
-keywords: [JMDT use cases, SuperJ, Hercules, blockchain identity, enterprise DAG, DeFi privacy, Layer 2 applications, Web3 data marketplace]
+title: Applications & Ecosystem
+sidebar_label: Applications & Ecosystem
+description: What runs on JMDT today — SuperJ and Hercules as Layer 3 applications sharing a data lake, the Safe v1.4.1 multisig contracts, the block explorer, EVM wallets and tools, and the bridge to BNB Smart Chain.
+keywords: [JMDT applications, SuperJ, Hercules, Layer 3, shared data lake, Safe multisig, JMDT bridge, BNB Smart Chain, PancakeSwap]
 ---
 
-# Use Cases
+# Applications & Ecosystem
 
-> **JMDT — The Truth Layer for Verifiable Information.** Every use case is grounded in privacy-first, cryptographically verifiable data flows — from individual users to enterprise ecosystems.
+**SuperJ** and **Hercules** are the Layer 3 applications of JMDT. They have their own data lake, which the two applications share. The shared data lake is work in progress, and it is the start of the Layer 3 DAG.
 
----
+## Layer 3 applications
 
-## Flagship Applications on JMDT
+### SuperJ
 
-### SuperJ — Consumer Intelligence & Reward Platform
+A Layer 3 consumer application in which users verify that they are real people, share data with consent and are rewarded for it. SuperJ runs its own contracts on JMDT, including an identity registry that issues `did:jmdt:superj:` identifiers. See [Decentralised identity](/docs/did).
 
-**SuperJ** is a decentralised consumer intelligence app built on JMDT's decentralised identity and verifiable-data infrastructure. It currently enables **over 20 million users** to:
+Identity verification — establishing that an account belongs to a unique, real person — is performed by SuperJ, not by the JMDT protocol.
 
-- ZK-verify their identity without exposing personal information
-- Share data and provide verified insights to enterprises
-- Monetise their own authentic data — earning JMDT tokens as rewards
+### Hercules
 
-SuperJ demonstrates JMDT's core value proposition: users own their data, enterprises access verified intelligence with a cryptographic chain of custody, and no PII is ever exposed on-chain.
+A Layer 3 application: a research assistant for data-backed decision making, built by a JML group company. Hercules uses JMDT on chain.
 
-**How it works:**
-1. User joins SuperJ and receives a **JMDT DID** (Decentralised Identifier)
-2. Engages in surveys, tasks, or enterprise data-sharing workflows
-3. Earns **JMDT tokens** — redeemable for gift cards, assets, or ecosystem benefits
-4. Data is shared via ZK-proofs — enterprises receive verified signals, not raw PII
+### Shared data lake — **PARTIAL**
 
----
+A data lake that SuperJ and Hercules share. Work in progress; it is the starting point of the Layer 3 DAG.
 
-### Hercules — Research & Decision Intelligence
+### Layer 3 DAG — **PLANNED**
 
-**Hercules** is a research assistant for data-backed decision making, built on JMDT's verifiable data infrastructure. Enterprises use Hercules to:
+Growing the shared data lake into the Layer 3 DAG — per-organisation networks for private, high-volume data operations that commit to JMDT, with consent contracts and cross-organisation access controls — is targeted for Q3 2027. This is a design direction; no design document is final. See the [roadmap](/docs/roadmap).
 
-- Query verified, anonymised datasets from the JMDT ecosystem
-- Generate AI-driven insights with a cryptographic chain of custody
-- Comply with GDPR and data sovereignty regulations by design
+## Infrastructure on JMDT
 
----
+### Safe — **LIVE**
 
-## Enterprise Use Cases
+JML deployed the Safe v1.4.1 multisig contracts on JMDT mainnet itself (chain ID 7000700). The JMDT Safe is a 2-of-3 Safe built on them and holds the Foundation Treasury.
 
-### Enterprise Identity Verification
-
-1. Businesses onboard users via **JMDT DID credentials**
-2. DID credentials are stored on **Layer 2** — verifiable but private
-3. Users can share credentials across **multiple platforms** without re-exposing identity
-4. Enterprise-managed DIDs enable department- or role-level access control
-
-### Private Enterprise Data Operations (L3 DAG) *(planned)*
-
-Once the L3 DAG layer ships (see the [roadmap](/docs/roadmap)), enterprises will deploy private **DAG nodes** for:
-
-- **Supply chain tracking** — tamper-proof audit trails on an append-only ledger
-- **Compliance logging** — append-only, ZK-anchored activity records
-- **CRM and analytics** — AI-inference logs with verifiable provenance
-- **Internal tokenisation** — industry-specific logic and reward mechanisms
-
-DAG activity will be periodically committed to L2, providing global auditability without exposing raw enterprise data.
-
-### Cross-Enterprise Data Collaboration *(planned)*
-
-Using the planned **InterDAG Bridge**, organisations will be able to:
-
-- Collaborate on shared datasets without centralising control
-- Enable access requests, logging, and secure off-chain queries
-- Maintain data sovereignty while participating in shared ecosystems
-
----
-
-## Developer & DeFi Use Cases
-
-### Privacy-Preserving DeFi
-
-- Deploy Solidity smart contracts on JMDT's EVM-compatible L2
-- Benefit from ZKP-backed transaction privacy — balances and counterparties are not exposed
-- Lower gas costs via zkRollup batching to Ethereum L1
-
-### Web3 Data Marketplaces
-
-- Build marketplaces where verified human data is tokenised and traded
-- DID-based access control ensures only authorised parties can query datasets
-- zk-proofed data capture enables GDPR-compliant, monetisable data flows
-
-### AI-Driven Analytics Pipelines *(planned with L3)*
-
-- Build AI inference pipelines on the planned L3 DAG nodes
-- Outputs will be cryptographically committed to L2 — audit-ready by design
-- Combine human-verified identity signals with enterprise data for trusted AI
-
----
-
-## How Enterprises Build on JMDT
-
-| Step | Action |
+| Contract | Address |
 |---|---|
-| **1. Build on L2** | Deploy EVM-compatible smart contracts on JMDT L2 today (L3 DAG nodes arrive with the L3 roadmap phase) |
-| **2. Set Up DID & Access** | Register a DID, manage keys with secure wallets, issue sub-identities |
-| **3. Deploy Workflows** | Build business logic in Solidity today; DAG-based Python/Rust workflows arrive with L3 |
-| **4. Commit to L2** | Transactions execute on JMDT L2 and are anchored to Ethereum via the ZK rollup contract |
-| **5. Use JMDT Token** | Fuel transaction fees, DID operations, and L2 commitments (staking is planned — see the roadmap) |
-| **6. Run Infrastructure** | Host on GCP, AWS, or on-prem with JMDT.io RPC and append-only verifiable logs |
-| **7. Monitor** | Use Explorer dashboards to track transactions, blocks, and network health |
+| Singleton (SafeL2 1.4.1) | `0xab6a85628172e7798E64f35e96B01ADa8827783E` |
+| SafeProxyFactory | `0x85eB82E9EDE1b267468333339d4ED72Fe9d2B988` |
+| MultiSend | `0xd353E08D541285ce33922402524a6ab48bdFc3E2` |
+| MultiSendCallOnly | `0x916Fb83D7f74E2CD94325B05150E995d153711ff` |
+| CompatibilityFallbackHandler | `0xe61E8a98096e91dC0Cba1BE7FaF67f5F05d0415f` |
+| JMDT Safe (2-of-3) | `0x76eBD7d610413F84c7AE87443B724E4a16b70139` |
+
+### Explorer
+
+A block explorer for mainnet and testnet: [explorer.jmdt.io](https://explorer.jmdt.io) and [explorer.jmdt.io/testnet](https://explorer.jmdt.io/testnet). See [Explorer](/docs/explorer).
+
+### Wallets and tools
+
+Any EVM wallet or developer tool that accepts a custom network works, using the parameters on the [Mainnet](/docs/mainnet/mainnet-overview) and [Testnet](/docs/testnet/testnet-overview) pages. Contracts should be compiled for the `shanghai` EVM target; Cancun features are not available.
+
+### Bridge to BNB Smart Chain — **LIVE**
+
+A bridge that locks native JMDT in a vault on JMDT and issues a BEP-20 representation on BNB Smart Chain, traded in a PancakeSwap v3 JMDT/USDT pool. Release v1.0.5 is deployed. The contracts on each chain are owned by a 2-of-3 Safe.
+
+| Chain | Contract | Address |
+|---|---|---|
+| JMDT (chain ID 7000700) | Vault | `0x128a3E8dc39CF378FdF808ac5887fE9aCE538D3e` |
+| BNB Smart Chain (chain ID 56) | Token (BEP-20) | [`0x9597CbD05f0c3A15D322F66b7D036D561e5dD76d`](https://bscscan.com/token/0x9597CbD05f0c3A15D322F66b7D036D561e5dD76d) |
+| BNB Smart Chain (chain ID 56) | Bridge | [`0x7C58cB4AAd557551159376FA7203E37Ba5e25004`](https://bscscan.com/address/0x7C58cB4AAd557551159376FA7203E37Ba5e25004) |
+| BNB Smart Chain (chain ID 56) | PancakeSwap v3 pool | [`0xa917E31902f539f2072A4a10C47028626DBa4751`](https://bscscan.com/address/0xa917E31902f539f2072A4a10C47028626DBa4751) |
+
+:::warning BNB Smart Chain addresses are not JMDT addresses
+The token, bridge and pool addresses exist on **BNB Smart Chain only**. Do not send JMDT to them on the JMDT chain; it would be lost there.
+:::
+
+See [Get JMDT](/docs/get-jmdt) for how to buy and bridge.
+
+## Building on JMDT
+
+- Deploy Solidity contracts with your usual tooling — see [Smart contracts](/docs/smart-contract) and the [JSON-RPC reference](/docs/gETH).
+- Every account has a pseudonymous `did:jmdt` identifier — see [Decentralised identity](/docs/did).
+- What the network proves and does not prove today — see [Proofs: Auspex](/docs/zk).

@@ -2,115 +2,101 @@
 id: transaction-lifecycle
 title: Transaction & Block Lifecycle
 sidebar_label: Transaction Lifecycle
-description: The full path a JMDT transaction takes — from wallet submission through the JSON-RPC layer, mempool routing, Espresso ordering, ZK proof generation, BFT consensus, and Ethereum L1 finality.
-keywords: [JMDT transaction lifecycle, block production, Espresso ordering, Auspex, BFT consensus, L1 finality, JMDN, EIP-1559]
+description: The path a JMDT transaction takes — from wallet submission through JSON-RPC, the Mempool Routing Engine, block building by Ordo, Auspex proof, AVC consensus, ThebeDB and settlement on Ethereum.
+keywords: [JMDT transaction lifecycle, block production, Ordo, Mempool Routing Engine, Auspex, AVC consensus, JMDTSettlement, fees, EIP-1559]
 ---
 
 # Transaction & Block Lifecycle
 
-> *The Truth Layer for Verifiable Information — every transaction on JMDT follows a deterministic, verifiable path from wallet to Ethereum finality.*
-
-This page walks through the complete lifecycle of a transaction on the JMDT network, from the moment it's signed in a wallet to the moment its block is anchored on Ethereum L1.
-
----
+This page follows one transaction from the moment it is signed in a wallet to the moment the range of blocks containing it is recorded on Ethereum.
 
 ## Overview
 
 ```mermaid
 sequenceDiagram
-    participant Wallet as Wallet (MetaMask, etc.)
-    participant RPC as JMDN JSON-RPC
+    participant W as Wallet
+    participant RPC as JMDN RPC
     participant MRE as Mempool Routing Engine
-    participant Mempools as Mempool Pool
-    participant Seq as Sequencer Orchestrator
-    participant Espresso as Espresso
-    participant zkVM as Auspex Prover
-    participant JMDN as JMDN (BFT Consensus)
-    participant DB as Database
-    participant L1 as Ethereum L1
+    participant SH as Mempool shards
+    participant O as Ordo
+    participant A as Auspex
+    participant C as JMDN committee
+    participant DB as ThebeDB
+    participant L1 as JMDTSettlement
 
-    Wallet->>RPC: Submit signed transaction
-    RPC->>MRE: Forward transaction (gRPC)
-    MRE->>Mempools: Route across mempool pool
-    Seq->>Mempools: Pull pending txs (price-and-nonce selection)
-    Seq->>Espresso: Submit for ordering (namespace 7000700)
-    Espresso-->>Seq: Return ordered transaction set
-    Seq->>zkVM: Generate STARK proof of block commitment
-    Seq->>JMDN: Submit block + commitment
-    JMDN->>JMDN: BFT consensus (BLS signatures, vote quorum)
-    JMDN->>DB: Commit block (WAL-first)
-    Seq->>L1: Anchor block commitment — commitRollup()
+    W->>RPC: eth_sendRawTransaction
+    RPC->>MRE: Forward transaction
+    MRE->>SH: Store by sender
+    O->>MRE: Ask for pending txs
+    MRE->>SH: Fetch
+    MRE-->>O: Pending txs
+    O->>A: Prove block
+    A-->>O: Proof
+    O->>C: ProcessBlock (gRPC)
+    C->>C: PREPARE, COMMIT
+    C->>DB: Finalised block + certificate
+    O-->>L1: settleBatch (range of blocks)
 ```
 
----
+The last step is asynchronous: Ordo commits ranges of finalised blocks on its own cadence, not per block.
 
 ## Step 1 — Submission
 
-A user submits a signed transaction from **MetaMask** or any EVM-compatible wallet to a JMDN node's **JSON-RPC endpoint**, using the standard `eth_sendRawTransaction` method. JMDN's RPC layer is fully Ethereum-compatible, so existing wallet integrations and dApp tooling work without modification.
+A wallet or dApp sends a signed transaction to a JMDN node's JSON-RPC endpoint with `eth_sendRawTransaction`. Transactions are accepted in the legacy, EIP-2930 and EIP-1559 formats with EIP-155 replay protection.
 
-JMDN supports both legacy and **EIP-1559 (Type 2)** transactions — see [EIP-1559 Support →](#eip-1559-support) below.
+## Step 2 — Mempool routing
 
-## Step 2 — Mempool Routing
+The node forwards the transaction to the **Mempool Routing Engine (MRE)**.
 
-The RPC layer forwards the transaction over gRPC to the **Mempool Routing Engine**, which distributes incoming transactions across a pool of independent mempools. This spreads load across the network and avoids any single mempool becoming a bottleneck or point of failure.
+- The MRE places each transaction on a mempool shard chosen by **rendezvous hashing of the sender's address**, with three replicas by default.
+- Keeping a sender on one shard preserves that sender's nonce order without coordination between shards.
+- Each shard stores pending transactions in BadgerDB, encrypts their payloads at rest with AES-256-GCM, and records the fee tier the sender chose.
+- Shards do **not** validate signatures, nonces or balances on admission; that happens when the block is built and again when it is executed.
 
-Routing uses **sender affinity**: transactions from the same sender are placed on the same mempool shard, so a sender's transactions can always be sequenced against each other in nonce order.
+## Step 3 — Block building by Ordo
 
-## Step 3 — Selection & Ordering via the Espresso Sequencer
+Blocks are built by **[Ordo](/docs/ordo)**, a single Go service operated by JML. Ordo does not read the shards directly: it asks the MRE for pending transactions, and the MRE fetches them from the shards. On each cycle Ordo:
 
-The **Sequencer Orchestrator** pulls pending transactions from the mempool pool using **price-and-nonce selection**:
+1. pulls pending transactions from the MRE (by default up to 100 per block);
+2. validates them and, for each sender, keeps only the run of transactions whose nonces follow on contiguously from that sender's current on-chain nonce, so that no block contains a nonce gap;
+3. forms a block, preserving the arrival order of the remaining transactions.
 
-- **Per-sender strict nonce order** — a sender's transactions are only ever taken in ascending nonce sequence
-- **Cross-sender fee priority** — among the head transaction of each sender, higher-fee transactions are selected first
-- **Nonce gap-hold** — a transaction whose nonce leaves a gap is held by the orchestrator until the gap fills, rather than being dropped or reordered
+Ordo does **not** reorder transactions by fee. Earlier designs routed ordering through the Espresso shared sequencer; that path is retired and disabled by default.
 
-The selected set is then submitted to the **Espresso Sequencer** — an external, decentralised sequencing network that provides the canonical transaction ordering for JMDT (transactions are submitted under **namespace 7000700**). Espresso returns a single, agreed-upon ordering for the transaction set, which prevents ordering ambiguity and front-running before consensus even begins. As an external dependency, Espresso availability affects block production cadence; the orchestrator retries submission until ordering is obtained.
+## Step 4 — Proof
 
-## Step 4 — Proof Generation
+Ordo obtains a proof of the block from **[Auspex](/docs/zk)** and attaches it. Ordo verifies every returned proof itself before using it. The proof is a data-integrity proof: it shows the block is correctly formed and hash-linked, not that its transactions executed correctly.
 
-Once ordering is finalized, the Orchestrator generates a **zero-knowledge proof of the block commitment** using **Auspex** (JMDT’s local, succinct STARK prover):
+## Step 5 — Consensus and storage
 
-- Each transaction is hashed individually with **SHA-256**, using per-transaction boundary separators to prevent hash-boundary ambiguity between adjacent transactions.
-- The block's overall commitment is a **Blake2b-256** digest computed over all transaction fields.
-- The proof pipeline runs on **Auspex**, JMDT’s in-house FRI STARK prover; full state-transition proving is being completed.
+Ordo submits the block to JMDN over gRPC (`BlockService.ProcessBlock`), which runs **[AVC consensus](/docs/bft)** on it. A committee of up to seven nodes runs PREPARE and COMMIT; each phase needs ⌈2n/3⌉ BLS signatures. The finalised block is written to **ThebeDB** with its aggregated certificate.
 
-See [Zero-Knowledge Proofs & Auspex →](/docs/zk) for the underlying proof system.
+You can read a block's finality through `jmdt_getCertifiedBlock`, and a transaction's stage through `jmdt_getTransactionStatus`.
 
-## Step 5 — BFT Consensus & Storage
+## Step 6 — Commitment to Ethereum
 
-The Orchestrator submits the ordered block and its proof to **JMDN**, which runs **BFT consensus**: validators sign with **BLS signatures**, and the block is finalized once it reaches vote quorum. On success, the block is stored to the database using a **write-ahead log (WAL)-first** strategy, ensuring the block record survives a crash before it's considered durable.
+Ordo commits ranges of finalised blocks to **[`JMDTSettlement`](/docs/settlement)** on Ethereum. On each monitoring tick (every 120 s by default) it commits when at least 50 new blocks and 50 transactions have accumulated, with at most 360 transactions per commitment, and it forces a commitment every six hours if there is at least one new transaction.
 
-See [AVC Consensus Mechanism →](/docs/bft) for the full consensus protocol.
+The contract accepts the batch when three of four committee attesters have signed it. It does not verify the STARK on chain.
 
-## Step 6 — L1 Finality
+## Fees
 
-For Ethereum finality, the Orchestrator periodically selects committed blocks, generates an **Auspex STARK proof** of the block commitment, and calls **`commitRollup()`** on the **ZKRollup smart contract** deployed on Ethereum. The contract enforces:
+JMDT does not use an EIP-1559 market base fee. Type-2 transactions are accepted, but the price is set by a fixed rule:
 
-- **Nonce ordering** — rollup commitments must be submitted in sequence
-- **Double-commit protection** — a block commitment cannot be submitted to L1 more than once
-
-Once `commitRollup()` succeeds, the block is anchored to Ethereum and inherits Ethereum's finality guarantees.
-
----
-
-## EIP-1559 Support
-
-JMDN supports **EIP-1559 Type 2 transactions** alongside legacy transaction types. Type 2 transactions include the following fields:
-
-| Field | Description |
+| Rule | Value |
 |---|---|
-| `type` | Transaction type identifier (`2` for EIP-1559) |
-| `max_fee` | Maximum total fee per gas the sender is willing to pay |
-| `max_priority_fee` | Maximum tip per gas paid to the block producer |
-| `gas_used` | Actual gas consumed by the transaction |
+| Base price | Fixed at 35 gwei per unit of gas |
+| Type-2 effective price | `min(maxFeePerGas, 35 gwei + tip)` |
+| Per-transaction gas limit | 30,000,000 |
+| Fee charged | Gas **limit** × effective gas price; unused gas is not refunded |
+| Split | Half (rounded down) to the zkVM account; on mainnet the rest to the signers of the parent block's certificate |
 
-Wallets and tooling that already support EIP-1559 on Ethereum mainnet work against JMDN's RPC endpoint without any changes.
-
----
+Receipts report the gas actually used separately. See [Architecture → Fees](/docs/architecture#fees) and [Tokenomics](/docs/tokenomics).
 
 ## Related
 
-- [AVC Consensus Mechanism →](/docs/bft) — Consensus internals
-- [Sequencer Module →](/docs/sequencer) — Ordering and proof orchestration
-- [Zero-Knowledge Proofs & Auspex →](/docs/zk) — Proof generation details
-- [JSON-RPC Reference →](/docs/gETH) — `eth_sendRawTransaction` and other RPC methods
+- [Ordo](/docs/ordo)
+- [AVC consensus](/docs/bft)
+- [Proofs: Auspex](/docs/zk)
+- [Settlement on Ethereum](/docs/settlement)
+- [JSON-RPC reference](/docs/gETH)

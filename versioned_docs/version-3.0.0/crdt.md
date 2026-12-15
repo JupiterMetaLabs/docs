@@ -1,5 +1,9 @@
 # CRDT Module
 
+:::info Scope of this module
+This page documents a data-structure module inside the JMDN node. CRDTs are used internally, for example to record consensus votes. They do **not** decide which block is final: finality comes from the two-phase BFT quorum described in [AVC Consensus](/docs/bft). Earlier designs described a CRDT merge as part of consensus; that is no longer the case. In the source code, AVC committee members are called buddy nodes.
+:::
+
 ## Overview
 
 The CRDT (Conflict-Free Replicated Data Types) module provides distributed data structures that ensure eventual consistency across network nodes. It supports offline/online synchronization scenarios where nodes can operate independently and sync when reconnected.
