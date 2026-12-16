@@ -2,17 +2,19 @@
 id: avc
 title: AVC Module — Asynchronous Validation Consensus
 sidebar_label: AVC Module
-description: Technical reference for the JMDT AVC module — covering BFT consensus, BLS signatures, buddy node selection, VRF-based committees, CRDT synchronization, and the JMDN node implementation.
-keywords: [AVC module, JMDT consensus, BFT, BLS signatures, VRF node selection, buddy nodes, CRDT, JMDN, AVC consensus]
+description: Technical reference for the AVC module inside the JMDN node — two-phase BFT, BLS signatures on BN256, committee (buddy node) seating and vote aggregation.
+keywords: [AVC module, JMDT consensus, BFT, BLS signatures, committee selection, buddy nodes, JMDN, AVC consensus]
 ---
 
 # AVC Module
 
-> *The Truth Layer for Verifiable Information — powered by Asynchronous Validation Consensus.*
+The **AVC (Asynchronous Validation Consensus)** module is the consensus core of the JMDT network, running inside the **JMDN** node. It implements the two-phase BFT engine (PREPARE and COMMIT), committee seating, BLS signing on the BN256 curve with aggregated certificates, and vote handling.
 
-The **AVC (Asynchronous Validation Consensus)** module is the consensus core of the JMDT network. It implements Byzantine Fault Tolerance (BFT), randomised buddy node selection via VRF, BLS cryptographic signing, and CRDT-based state synchronisation — all running inside the **JMDN** (JMDT Decentralised Node) binary.
+See [AVC Consensus →](/docs/bft) for the protocol-level description; that page is the authoritative one. This page maps the protocol to the node's source layout.
 
-See [AVC Consensus Mechanism →](/docs/bft) for the protocol-level overview.
+:::note Terminology
+In the source code, committee members are called **buddy nodes**. A "buddy committee" is the AVC committee of up to 7 nodes.
+:::
 
 ---
 
@@ -24,7 +26,7 @@ The AVC module ensures secure, distributed consensus by:
 - Selecting and managing buddy nodes for consensus participation
 - Providing BLS cryptographic signing and verification
 - Managing voting mechanisms for network decisions
-- Synchronising state with CRDT convergence guarantees
+- Recording votes so that conflicting votes from one member (equivocation) are detected
 
 ---
 
@@ -38,7 +40,7 @@ Implements a Byzantine Fault Tolerant consensus protocol for validating blocks a
 - PREPARE and COMMIT phases for consensus
 - Byzantine fault detection and handling
 - GossipSub-based message passing
-- gRPC communication with Sequencer
+- gRPC communication with the Sequencer module
 
 ---
 
@@ -47,7 +49,7 @@ Implements a Byzantine Fault Tolerant consensus protocol for validating blocks a
 Provides BLS signature generation and verification for all cryptographic consensus operations.
 
 **Key Features:**
-- BLS signature generation and aggregation
+- BLS signature generation and aggregation on the BN256 pairing curve (DEDIS Kyber); each committee key needs a proof of possession
 - Signature verification across buddy committees
 - Router for signature routing
 
@@ -74,10 +76,10 @@ Manages buddy node selection, communication, and consensus participation within 
 
 ### 4. NodeSelection
 
-Implements Verifiable Random Function (VRF)-based node selection for choosing buddy node committees each consensus round.
+Seats the committee for each consensus round. Every node derives the same committee from the signed snapshot of eligible nodes and a seed built from an entropy epoch (RANDAO and VDF output), the previous block hash, the block height and the round's period. See [Committee selection](/docs/node-selection).
 
 **Key Features:**
-- VRF-based randomised committee selection over the authenticated validator set
+- Deterministic committee derivation over the signed snapshot; uniform weights (every eligible node has weight 1)
 - Node filtering and validation
 - Selection service for buddy node committees
 - Router for selection operations
@@ -91,7 +93,7 @@ Handles the BuddyVote mechanism — validation, aggregation, and quorum calculat
 **Key Features:**
 - Vote validation
 - Vote aggregation
-- Consensus quorum logic: `q_buddy = ⌈2k/3⌉`
+- Consensus quorum logic: `q = ⌈2n/3⌉` (5 of 7)
 
 ---
 
@@ -137,7 +139,7 @@ buddies, err := service.SelectBuddies(count)
 
 ## Integration Points
 
-- **Sequencer** — Uses AVC for consensus on block validation; see [Sequencer →](/docs/sequencer)
+- **Sequencer module** — Uses AVC for consensus on each block submitted by [Ordo](/docs/ordo); see [Sequencer module →](/docs/sequencer)
 - **PubSub** — AVC uses PubSub for message propagation across JMDN nodes
 - **Messaging** — AVC integrates with the messaging module for peer communication
 - **Config** — AVC uses configuration constants for consensus parameters
@@ -146,31 +148,32 @@ buddies, err := service.SelectBuddies(count)
 
 ## Configuration
 
-Key protocol configuration constants:
+Key protocol configuration constants (`config/constants.go`, JMDN v3.0.0-beta.8):
 
 | Constant | Default | Description |
 |---|---|---|
-| `MaxMainPeers` | 13 | Maximum main buddy nodes per round |
-| `MaxBackupPeers` | 10 | Maximum backup buddy nodes |
-| `ConsensusTimeout` | 20s | Timeout for consensus operations |
+| `MaxMainPeers` | 7 | Committee size (voting set) per round |
+| `MaxBackupPeers` | 5 | Backup peers to handle failures of main nodes |
+| `ConsensusTimeout` | 90s | Timeout for consensus operations |
 
 ---
 
 ## Security Considerations
 
-- BFT protocol ensures consensus even with up to ⌊(n−1)/3⌋ Byzantine faults
+- BFT protocol tolerates up to ⌊(n−1)/3⌋ Byzantine members (2 of 7)
 - BLS signatures provide cryptographic security for all consensus messages
-- VRF ensures fair, unpredictable, and verifiable node selection each round
+- A locking rule with timeout certificates prevents two conflicting blocks from both gathering quorum across periods
+- Staking and slashing are built and opt-in; they are not enabled yet
 - Byzantine fault detection prevents malicious validator behaviour
 
 ---
 
 ## Performance
 
-- BFT consensus requires a `(2n+2)/3` (= ⌈2n/3⌉, ≥⅔ supermajority) quorum over the authenticated committee of size `n`
-- Buddy node selection uses efficient VRF algorithms
+- Each phase needs a ⌈2n/3⌉ quorum over the seated committee of size `n`
+- Committee derivation is local and deterministic
 - Message passing optimised for low latency
-- CRDT synchronisation guarantees eventual consistency under network partitions
+- Rounds use fixed waits today; event-driven rounds are on the [roadmap](/docs/roadmap)
 
 ---
 

@@ -7,7 +7,7 @@ The Block module handles blockchain operations, transaction processing, block ge
 ## Purpose
 
 The Block module is responsible for:
-- Processing ZK-verified blocks from the ZKVM
+- Processing blocks submitted by [Ordo](/docs/ordo), the block builder, each carrying its Auspex proof
 - Submitting raw transactions to the mempool
 - Storing validated blocks in the database
 - Providing block retrieval APIs
@@ -95,7 +95,7 @@ func GetBlockByHash(hash common.Hash) (*config.ZKBlock, error)
 
 1. **Block Reception**: Block received via HTTP API or gRPC
 2. **Validation**: Validates block structure and transactions
-3. **Consensus**: Initiates consensus process via Sequencer
+3. **Consensus**: Initiates the AVC consensus round via the Sequencer module
 4. **Storage**: Stores validated block in main database
 5. **Propagation**: Propagates block to network peers
 6. **Logging**: Logs all transactions in the block
@@ -109,7 +109,7 @@ func GetBlockByHash(hash common.Hash) (*config.ZKBlock, error)
 
 ### Sequencer Module
 - Initiates consensus for block validation
-- Manages buddy node selection
+- Seats the committee (called buddy nodes in the source code)
 - Collects consensus results
 
 ### Database (DB_OPs)

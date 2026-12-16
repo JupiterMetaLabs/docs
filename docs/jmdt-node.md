@@ -3,14 +3,12 @@ id: jmdt-node
 title: JMDN — JMDT Decentralised Node
 sidebar_label: JMDN Node
 description: The JMDT Decentralised Node (JMDN) — peer-to-peer communication, blockchain synchronisation, AVC consensus, and resilient messaging for the JMDT Layer 2 network.
-keywords: [JMDN, JMDT node, P2P communication, blockchain sync, libp2p, ThebeDB, FastSync, CRDT, AVC consensus, JMDT Layer 2]
+keywords: [JMDN, JMDT node, P2P communication, blockchain sync, libp2p, ThebeDB, FastSync, AVC consensus, JMDT Layer 2]
 ---
 
 # JMDN — JMDT Decentralised Node
 
-> *The Truth Layer for Verifiable Information — every JMDN node anchors verifiable state to the JMDT chain.*
-
-**JMDN** (JMDT Decentralised Node) is the primary network binary for the JMDT Layer 2. It combines peer-to-peer communication, AVC consensus participation, blockchain synchronisation via FastSync, and the embedded ThebeDB immutable ledger — all in a single, cross-platform binary (PostgreSQL holds ThebeDB’s SQL projection).
+**JMDN** (JMDT Decentralised Node) is the primary network binary for the JMDT Layer 2. It serves the Ethereum JSON-RPC interface, executes transactions in an embedded EVM (go-ethereum v1.17.5, forks up to Shanghai), and combines peer-to-peer communication, AVC consensus participation, blockchain synchronisation via FastSync, and the embedded ThebeDB immutable ledger — all in a single, cross-platform binary (PostgreSQL holds ThebeDB’s SQL projection).
 
 For build and deployment instructions, see [Running a JMDN Node →](/docs/running-a-node).
 
@@ -24,8 +22,8 @@ JMDN is built on a modular architecture combining several advanced distributed s
 - **ThebeDB Integration** — Tamper-proof immutable database backing the local ledger
 - **FastSync Protocol** — Efficient blockchain state synchronisation between nodes
 - **Gossip Protocol** — Reliable information dissemination across the JMDT network
-- **CRDT Engine** — Conflict-free replicated data types ensuring eventual consistency
-- **AVC Consensus** — Asynchronous Validation Consensus with VRF-based buddy selection
+- **CRDT Engine** — Conflict-free replicated data types used inside the node for vote records and sync bookkeeping; block finality is decided by the AVC quorum, not by a CRDT merge
+- **AVC Consensus** — Asynchronous Validation Consensus: a committee of up to 7 nodes, two-phase BFT (PREPARE and COMMIT), aggregated BLS signatures and a ⌈2n/3⌉ quorum
 - **Bloom Filter Optimisation** — Memory-efficient set membership testing to prevent redundant data transfers
 
 ---
@@ -119,7 +117,7 @@ After sync completes, account balances are reconciled using **delta-based replay
 
 ### CRDT Implementation
 
-JMDN uses Conflict-free Replicated Data Types (CRDTs) to ensure data consistency across all nodes:
+JMDN uses Conflict-free Replicated Data Types (CRDTs) internally, for example to record consensus votes. They are an implementation detail of the node; which block is final is decided by the [AVC](/docs/bft) quorum. The module provides:
 
 - **Last-Writer-Wins Sets** — For handling user data with timestamps
 - **Counters** — For metrics and statistics requiring eventual consistency
@@ -149,4 +147,5 @@ When enabled, JMDN provides:
 - [Running a JMDN Node →](/docs/running-a-node) — Full build, install, and deployment guide
 - [Running JMDN with Docker →](/docs/docker) — Container-based deployment via `docker run` / `docker compose`
 - [AVC Module →](/docs/avc) — Consensus internals
-- [Sequencer →](/docs/sequencer) — Transaction ordering and batch proofing
+- [Ordo →](/docs/ordo) — the block builder that submits blocks to JMDN
+- [Sequencer module →](/docs/sequencer) — consensus orchestration inside the node

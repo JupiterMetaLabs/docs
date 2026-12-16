@@ -13,6 +13,38 @@ status claims (roadmap, network overviews) carry their own dates.
 
 ---
 
+## 2026-12-15 — Aligned with Whitepaper v3.0; Orchestrator renamed to Ordo
+
+The documentation now follows the **JMDT Whitepaper v3.0 (December 2026)**, which describes
+the network as it is built and running. Every component carries a status label: **LIVE**,
+**OPT-IN**, **PARTIAL** or **PLANNED**.
+
+- **Ordo** — the block builder formerly called the Orchestrator is now named **Ordo**. New
+  page: [Ordo — Block Builder](/docs/ordo). External ordering through Espresso is retired.
+- **Settlement** — new page: [Settlement on Ethereum](/docs/settlement). The `JMDTSettlement`
+  contract records block ranges by committee attestation (three of four attesters); it does
+  not verify the STARK on chain.
+- **Proofs** — [Proofs: Auspex](/docs/zk) now states what the proofs show (data integrity)
+  and what they do not (signatures, state transitions, EVM execution), with parameters and
+  measured cost.
+- **Consensus** — [AVC Consensus](/docs/bft) and [Committee Selection](/docs/node-selection)
+  rewritten: committee of up to 7, two-phase BFT, BLS on BN256, ⌈2n/3⌉ quorum, uniform
+  selection weights. Descriptions of VRF buddy sets weighted by reputation and of CRDT merge
+  as part of consensus are removed.
+- **Execution and fees** — EVM forks up to Shanghai (Cancun not enabled); fixed base price of
+  35 gwei; fee charged on the gas limit.
+- **Tokenomics** — allocation across nine pools, the canonical vesting schedule and unlocks
+  to date replace the earlier four-pool table.
+- **Roadmap** — replaced by the whitepaper roadmap with target quarters. Earlier phase and
+  product items, throughput targets and the verified-user figure are removed.
+- **Applications** — SuperJ and Hercules described as Layer 3 applications sharing a data
+  lake (work in progress); the Layer 3 DAG, staking, slashing and governance are marked as
+  not live.
+- **Design choices** — the comparison table against other networks is removed, because its
+  JMDT column rested on unmeasured figures.
+
+---
+
 ## 2026-11-12 — Docs version 3.0.0
 
 Version **3.0.0** cut as the default documentation set, capturing the ThebeDB

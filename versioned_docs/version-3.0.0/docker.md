@@ -8,8 +8,6 @@ keywords: [JMDN docker, docker compose, run JMDT node, JMDN container, ThebeDB, 
 
 # Running JMDN with Docker
 
-> *The Truth Layer for Verifiable Information — run a JMDN node without managing a Go toolchain.*
-
 JMDN publishes an official Docker image, making it possible to run a node with `docker run` or `docker compose` instead of building from source. This guide covers both paths.
 
 For a from-source build (systemd/launchd services, no containers), see [Running a JMDN Node →](/docs/running-a-node).

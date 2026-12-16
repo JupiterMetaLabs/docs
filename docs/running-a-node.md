@@ -8,8 +8,6 @@ keywords: [JMDN node, run JMDT node, build JMDN, JMDT validator, node setup, The
 
 # Running a JMDN Node
 
-> *The Truth Layer for Verifiable Information — join the JMDT network by running your own JMDN node.*
-
 This guide covers the complete workflow for setting up a **JMDN** (JMDT Decentralised Node): installing dependencies, building the binary, installing system services, and deploying updates. All scripts are cross-platform and support Linux, macOS, and FreeBSD.
 
 > Prefer containers? See [Running JMDN with Docker →](/docs/docker) for the `docker run` / `docker compose` path instead.
@@ -302,4 +300,5 @@ sudo ./Scripts/setup_dependencies.sh --go
 
 - [JMDN Node →](/docs/jmdt-node) — Architecture and technical reference
 - [AVC Module →](/docs/avc) — Consensus internals
-- [Sequencer →](/docs/sequencer) — Transaction ordering
+- [Ordo →](/docs/ordo) — the block builder
+- [Sequencer module →](/docs/sequencer) — consensus orchestration inside the node

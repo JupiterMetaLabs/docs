@@ -171,7 +171,7 @@ fmt.Printf("Gas used: %d\n", result.GasUsed)
 Smart contract configuration:
 - Solidity compiler path (default: `solc`)
 - Optimizer settings (default: enabled, 200 runs)
-- EVM version (default: london)
+- EVM version (default: `shanghai`; Cancun and later forks are not enabled on JMDT)
 - Artifacts directory (default: `./SmartContract/artifacts`)
 
 ## Error Handling

@@ -1,133 +1,86 @@
 ---
 id: bft
-title: AVC Consensus Mechanism
+title: AVC Consensus
 sidebar_label: AVC Consensus
-description: JMDT's Asynchronous Validation Consensus (AVC) — a quorum-based, non-synchronous consensus model using VRF-based buddy selection, zk-proof validation, Gossip Protocol, CRDT conflict resolution, and ThebeDB for tamper-proof finality.
-keywords: [AVC consensus, Asynchronous Validation Consensus, JMDT consensus, VRF buddy selection, BuddyVote, CRDT, ThebeDB, JMDN, zk-proof consensus]
+description: Asynchronous Validation Consensus (AVC) — JMDT's committee-based two-phase BFT protocol with a committee of up to seven JMDN nodes, aggregated BLS signatures on BN256 and a ⌈2n/3⌉ quorum.
+keywords: [AVC consensus, Asynchronous Validation Consensus, JMDT consensus, BFT, BLS, BN256, committee, quorum, JMDN, finality]
 ---
 
-# AVC Consensus Mechanism
+# AVC Consensus
 
-> **JMDT — The Truth Layer for Verifiable Information.** To achieve fast, tamper-resistant, and scalable block finality in the JMDT Layer 2 blockchain, we implement **Asynchronous Validation Consensus (AVC)** — a quorum-based, non-synchronous consensus model designed for decentralised environments and strengthened with zk-proof guarantees.
+JMDT finalises blocks with **Asynchronous Validation Consensus (AVC)**, JML's committee-based Byzantine fault tolerant (BFT) protocol, run by JMDN nodes. AVC has two parts, both running on mainnet: the BFT engine described here, and a validation library that re-validates blocks.
 
-Unlike producer-driven consensus models, AVC relies on **collective validation by randomised buddy sets**, ensuring fairness, resilience, and transparency. JMDN nodes independently verify proposed blocks, align on Merkle digests, and reach quorum **without relying on fixed committees or synchronous rounds**.
+## One consensus round
 
----
-
-## Key Components
-
-### 1. Asynchronous Validation
-
-When the Sequencer proposes a block, **all JMDN (JMDT Decentralised Node) nodes immediately enter validation mode**. This event-driven, non-blocking design allows **parallel validation** across the network without reliance on global timing or designated leaders.
-
-### 2. VRF-Based Buddy Node Selection
-
-A **Verifiable Random Function (VRF)-based Buddy Node Selection Algorithm**, weighted by Seed Node reputation feedback, selects a randomised buddy committee of *k* nodes from the authenticated validator set each round.
-
-- Ensures **fairness, geo-diversity, and resistance to Sybil or cartel attacks**
-- Buddies perform: signature and DID checks, balance sufficiency and ownership validation, and block-integrity checks
-- A block is accepted when **≥ q_buddy = ⌈2k/3⌉ buddies** — a ≥⅔ supermajority over the committee — sign and broadcast a `BuddyVote(digest)`
-- This threshold guarantees overlap between quorums and resilience against Byzantine behaviour; equivocating votes from the same validator are detected and rejected
-
-### 3. ZK Anchoring Integrity
-
-Finalised blocks feed the ZK rollup pipeline, built on **Auspex**, JMDT’s in-house FRI STARK prover:
-
-- Block commitments are **anchored to Ethereum L1 via the ZK rollup contract**
-- Proof generation is integrated into the pipeline, with full state-transition proving being completed
-- Preserves **privacy-preserving validation** without exposing internal state transitions
-
-### 4. Gossip Protocol
-
-A decentralised backbone for **disseminating transactions, buddy votes, and block commitments** efficiently across the JMDN network:
-
-- **Bloom Filters** prevent duplicate or replayed messages, reducing bandwidth overhead
-- Enables low-latency, fault-tolerant propagation of consensus-critical data across all peers
-
-### 5. CRDT-Based Conflict Resolution
-
-If buddy digests diverge, **Conflict-Free Replicated Data Type (CRDT)-based reconciliation** merges results to achieve eventual consistency:
-
-- A temporary scoped leader may coordinate the merge, but no permanent authority exists
-- Guarantees convergence even under network partitions
-- Used for votes, digests, and mempool views across buddy and network states
-
-### 6. Immutable Ledger via ThebeDB
-
-Once quorum is reached, the block is written to the database **WAL-first** — the write-ahead log entry is durable before the block is acknowledged as committed, so a crash immediately after consensus can't lose a finalised block. Finalised blocks are then committed to **ThebeDB**, ensuring:
-- **Append-only, tamper-proof history**
-- **Auditability** for enterprise use cases
-- Separate storage of flagged or invalid transactions for accountability
-
----
-
-## Consensus Flow
+Scope: one round of AVC's default BFT engine, from the block Ordo submits to a finalised block. Dashed arrows are the failure path.
 
 ```mermaid
-sequenceDiagram
-    participant S as Sequencer
-    participant JMDN as JMDN Nodes
-    participant Buddies as Buddy Set (VRF-selected)
-    participant ThebeDB as ThebeDB Ledger
-    participant L1 as Ethereum L1
-
-    S->>JMDN: Propose Block
-    JMDN->>Buddies: Gossip Block
-    Buddies->>Buddies: Verify DID, signatures, block integrity
-    Buddies->>JMDN: Broadcast BuddyVote(digest)
-    JMDN->>JMDN: Count votes — quorum >= ceil(2k/3)?
-    JMDN->>ThebeDB: Commit finalised block (WAL-first, append-only)
-    JMDN->>L1: Anchor block commitment via ZK rollup contract
+flowchart LR
+    A["Block from Ordo"] --> B["Committee seated (n ≤ 7)"]
+    B --> C["PREPARE (≥ q votes)"]
+    C --> D["COMMIT (≥ q votes)"]
+    D --> E["Aggregate BLS certificate"]
+    E -->|finalise| F["ThebeDB"]
+    C -.->|no quorum by timeout| R["Round fails: period + 1"]
+    D -.->|no quorum by timeout| R
+    R -.->|retry| B
 ```
 
----
+Quorum is q = ⌈2n/3⌉. With n = 7, q = 5.
 
-## Security & Operational Benefits
+## Committee — **LIVE**
 
-| Feature | Benefit |
+For each block a committee of up to **n = 7** nodes is seated. A seed authority publishes a signed snapshot of eligible nodes, and each node derives the same committee from that snapshot and a seed built from an entropy epoch (RANDAO and VDF output), the previous block hash, the block height and the round's period. If fewer than n nodes are eligible, all of them are seated.
+
+Selection weights are **uniform** today: every eligible node has weight 1. A reputation score per node is recorded and observed, but it does not influence selection or vote counting. See [Committee selection](/docs/node-selection).
+
+## Voting — **LIVE**
+
+The committee runs two phases, **PREPARE** and **COMMIT**, on the proposed block. A phase succeeds when at least
+
+**q = ⌈2n/3⌉**
+
+committee members have signed it. With n = 7 this is q = 5, which tolerates f = 2 Byzantine members.
+
+| Committee size n | Quorum q = ⌈2n/3⌉ |
 |---|---|
-| **ZK rollup anchoring** | Block commitments anchored to Ethereum; full state-transition proving being completed |
-| **VRF + quorum** | Randomised, fair buddy sets; strong Byzantine fault tolerance |
-| **Gossip + Bloom Filters** | Efficient, low-latency peer-to-peer communication |
-| **CRDT-based reconciliation** | Convergent state even under partitions |
-| **Incentive alignment** | Sequencer rewarded only after quorum validation succeeds |
-| **Adaptive weighting** | Seed Nodes penalise malicious nodes and reward honest ones |
+| 4 | 3 |
+| 5 | 4 |
+| 6 | 4 |
+| 7 | 5 |
 
----
+- Votes are **BLS signatures on the BN256 pairing curve** (signatures in G1, public keys in G2), using the DEDIS Kyber library.
+- The votes for a block are **aggregated into one certificate**.
+- Each key in the committee snapshot must be registered with a **proof of possession**, which prevents rogue-key attacks on the aggregate.
+- A finalised block is written to ThebeDB with its certificate, and its finality can be read through the `jmdt_getCertifiedBlock` RPC method.
 
-## Why AVC Matters
+If a round does not reach quorum within its timeout, the block's **period** is incremented and the round is retried with a fresh committee derived from the new period.
 
-The AVC protocol ensures that block finality in JMDT is:
+## Locking, validation and rewards
 
-- **Verifiable** — block commitments anchored to Ethereum via the ZK rollup pipeline
-- **Decentralised** — randomised buddy-set validation; no fixed validators
-- **Responsive** — asynchronous quorum, no global coordination (~3–10s finality target)
-- **Audit-ready** — ThebeDB-backed append-only history
-- **Adaptive** — dynamic Seed Node weight updates favour reliable nodes
+| Feature | Status | Notes |
+|---|---|---|
+| Locking rule with timeout certificates | **LIVE** | Prevents two conflicting blocks from both gathering quorum across periods. On for mainnet and testnet |
+| AVC validation library | **LIVE** | Re-validates blocks; runs on mainnet |
+| Signer rewards | **LIVE** | Signers of the parent block's certificate receive a share of fees, weighted by their balance. See [Tokenomics](/docs/tokenomics) |
+| Staking and slashing | **OPT-IN** | Built; not enabled yet |
 
-This design also forms the foundation for the planned **Layer 3 DAG extensions** and enterprise-specific consensus frameworks, making AVC a **future-proof consensus model** for data-driven blockchain applications.
+## Network layer — **LIVE**
 
----
+Nodes communicate over libp2p with TCP and QUIC transports secured by TLS 1.3. Blocks and consensus messages travel over GossipSub topics and direct streams; peers are discovered via mDNS and the seed-node registry, which also tracks liveness and serves the committee snapshot.
 
-## Implementation Reference
+## What AVC does not do yet
 
-The AVC module lives at `JMDN/AVC/` in the node codebase:
+These are on the [roadmap](/docs/roadmap), not in the running network:
 
-```
-JMDN/AVC/
-├── BFT/              # BuddyVote PREPARE/COMMIT phases, Byzantine fault detection
-├── BLS/              # BLS signature generation, aggregation, and verification
-├── BuddyNodes/       # Buddy node selection, CRDT sync, message passing
-│   ├── MessagePassing/
-│   ├── CRDTSync/
-│   └── ServiceLayer/
-├── NodeSelection/    # VRF-based buddy selection (pkg/selection/vrf.go)
-└── VoteModule/       # Vote validation and aggregation
-```
+- Committee members do not verify each block's Auspex proof before voting (proofs in consensus, target Q3 2027).
+- Reputation does not influence selection (reputation-weighted selection, target Q1 2027).
+- Rounds use fixed waits rather than event-driven triggers; measured finality and throughput figures will be published after that change (target Q1 2027).
+- BLS on BN256 is not post-quantum; a post-quantum signature upgrade is targeted for completion by Q2 2027.
 
-**Key configuration constants** (`config/constants.go`):
-- `MaxMainPeers` — Maximum main buddy nodes (default: 13)
-- `MaxBackupPeers` — Maximum backup buddy nodes (default: 10)
-- `ConsensusTimeout` — Timeout for consensus operations (default: 20s)
+## Related
 
-See [JMDN Node →](/docs/jmdt-node) and [Sequencer →](/docs/sequencer) for integration details.
+- [Committee selection](/docs/node-selection)
+- [AVC module reference](/docs/avc)
+- [Ordo](/docs/ordo)
+- [Transaction & block lifecycle](/docs/transaction-lifecycle)

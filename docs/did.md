@@ -1,21 +1,49 @@
 ---
 id: did
-title: Decentralized Identity
+title: Decentralised Identity
 sidebar_label: Decentralized Identity
-description: JMDT's Decentralized Identity (DID) system — W3C-standard identifiers for PII-protected user authentication, credential storage on Layer 2, and cross-platform identity sharing without exposing personal data.
-keywords: [Decentralized Identity, DID, W3C DID, JMDT DID, blockchain identity, self-sovereign identity, PII protection]
+description: Every JMDT account has a decentralised identifier of the form did:jmdt:<issuer>:<address>. How identifiers are created and looked up, what they do and do not carry, and where identity verification happens.
+keywords: [Decentralized Identity, DID, did:jmdt, W3C DID, JMDT DID, blockchain identity, SuperJ]
 ---
 
-# Decentralized Identity (DID)
+# Decentralised Identity (DID)
 
-## **What is Decentralized Identity (DID)?**
+Every JMDT account has a decentralised identifier (DID) derived from its Ethereum-style address. — **LIVE**
 
-JMDT implements **W3C-standardized Decentralized Identifiers (DIDs)** to provide users with **self-sovereign identities**, enabling **secure authentication across dApps, DeFi platforms, and enterprise services**.
+```
+did:jmdt:<issuer>:<address>
+```
 
-### **Key Features of DID in JMDT**
-- **Privacy-Preserving Authentication** → DID-based logins without exposing personal data.
-- **Interoperability with Web3 & Enterprises** → Works across **multiple blockchain networks and enterprise applications**.
-- **Self-Sovereign Identity** → Users have full control over their credentials, reducing reliance on centralized identity providers.
-- **Enhanced Security** → **Zero-Knowledge cryptography** ensures verifiable yet private transactions.
+The **issuer** names how the account was introduced:
 
-<!-- [Explore Tokenomics →](./tokenomics.md) -->
+| Issuer | Meaning |
+|---|---|
+| `metamask` | Accounts created by an ordinary wallet transfer |
+| `superj` | Accounts registered through the SuperJ application |
+
+Accounts seeded at genesis carry legacy identifiers of the form `did:jmdn:<address>`.
+
+## How a DID is created
+
+A node creates the DID record **when an account first receives a transfer**. There is no separate registration transaction, and the node's former registration call is retired.
+
+## Looking up a DID
+
+Each node exposes a gRPC DID service for looking up a DID by identifier or address, listing DIDs and reporting statistics. See the [DID module reference](/docs/did-module).
+
+## What a DID is and is not
+
+- The identifier is a **pseudonymous handle bound to a key pair**.
+- It does **not** by itself carry personal data or credentials.
+- **Identity verification** — establishing that an account belongs to a unique, real person — is performed today by applications such as SuperJ, which keep their own registry contracts. It is not performed by the protocol.
+- **Update and deactivation are not supported today.**
+
+## The `did:jmdt` method
+
+The `did:jmdt` method is registered with the W3C. The [method specification](/docs/did-jmdt-method) defines the syntax, the issuers, how identifiers are created and resolved, and their security and privacy properties.
+
+## Related
+
+- [`did:jmdt` method specification](/docs/did-jmdt-method)
+- [DID module reference](/docs/did-module)
+- [Applications & ecosystem](/docs/use-cases)

@@ -2,67 +2,70 @@
 id: intro
 title: JMDT Docs
 sidebar_label: Introduction
-description: Introduction to JMDT — an Ethereum Layer 2 blockchain using Zero-Knowledge Proofs, Decentralized Identity (DID), and the AVC consensus algorithm for scalable, privacy-preserving decentralized applications.
-keywords: [JMDT, Jupiter Meta Data Token, Ethereum Layer 2, Zero-Knowledge Proofs, Decentralized Identity, DID, AVC, zk-rollups, L2 blockchain, JMDN]
+description: Introduction to JMDT — an EVM-compatible Layer 2 network that settles to Ethereum, with Asynchronous Validation Consensus (AVC), the Ordo block builder, ThebeDB storage and Auspex STARK data-integrity proofs.
+keywords: [JMDT, Jupiter Meta Data Token, Ethereum Layer 2, EVM, AVC, Ordo, Auspex, STARK, ThebeDB, Decentralized Identity, DID, JMDN]
 ---
 
 # Introduction
 
-> **JMDT is the Truth Layer for all information** — restoring authenticity in digital infrastructure by privately verifying humans and decentralising their data.
+> **Building the truth layer for human intelligence:** verified humans own their data, enterprises access verified insights, and privacy is preserved by design.
 
-## What is Jupiter Meta Data Token (JMDT)?
+This documentation follows the **JMDT Whitepaper v3.0 (December 2026)**. It describes the network as it is built and running. Features that are designed but not built are kept to the [roadmap](/docs/roadmap).
 
-**Jupiter Meta Data Token (JMDT)** is a modular, Ethereum-based **Layer 2 (L2) blockchain protocol** designed to address the scalability, privacy, and compliance limitations of traditional blockchain systems.
+## What is JMDT?
 
-Built with **Zero-Knowledge Proofs (ZKPs)**, **Decentralized Identity (DID)**, and the proprietary **Asynchronous Validation Consensus (AVC)**, JMDT delivers a high-performance, privacy-preserving infrastructure tailored for both decentralized applications and enterprise-grade solutions.
+**JMDT (Jupiter Meta Data Token)** is the native coin and the name of a **Layer 2 network that settles to Ethereum**, operated by Jupiter Meta Labs (JML). Its purpose is to give applications that handle identity and personal data a ledger with low transaction costs, compatible with Ethereum tooling, and anchored to Ethereum for public auditability.
 
-JMDT ships today as a two-layer system, with a third layer on the roadmap:
+In short:
 
-- **L2 Rollup Layer** — privacy-preserving execution with AVC consensus (design target: 2,000+ TPS)
-- **L1 Finality Layer** — Ethereum anchoring and global settlement
-- **L3 DAG Layer** *(planned)* — enterprise-grade, high-throughput data operations (design target: 10,000+ TPS); see the [roadmap](/docs/roadmap)
+- **EVM-compatible.** JMDT runs an EVM (all forks up to Shanghai) behind a standard Ethereum JSON-RPC interface, so MetaMask, ethers, viem, Foundry and Hardhat work without changes.
+- **Blocks built by Ordo.** [Ordo](/docs/ordo) is JML's block builder (formerly called the Orchestrator). It takes pending transactions from the Mempool Routing Engine, which fronts a sharded mempool.
+- **Finalised by AVC.** A committee of up to seven JMDN nodes finalises each block with [Asynchronous Validation Consensus (AVC)](/docs/bft): a two-phase BFT protocol with aggregated BLS signatures and a ⌈2n/3⌉ quorum.
+- **Stored in ThebeDB.** An append-only BadgerDB log projected into PostgreSQL.
+- **Proved by Auspex.** [Auspex](/docs/zk), an in-house FRI-based STARK prover, produces a proof for each block and for each range of blocks committed to Ethereum.
+- **Settled on Ethereum.** The [`JMDTSettlement`](/docs/settlement) contract on Ethereum mainnet accepts a batch when three of four committee attesters sign it.
 
-## Why Choose JMDT?
+## What the proofs do and do not show
 
-Conventional blockchains struggle with performance, privacy, and real-world compliance. JMDT addresses these through a tightly integrated architecture:
+Auspex proofs today establish **data integrity**: that a range of blocks is correctly hash-linked and that each block's hash is computed from its transactions.
 
-- **Zero-Knowledge Proofs (ZKPs):** Enabling identity verification, private transaction validation, and strong data privacy through trustless infrastructure. JMDT uses **zk-STARKs** via **Auspex**, its in-house FRI STARK prover, developed and audited alongside the protocol.
+They do **not** yet prove signature validity, state transitions or EVM execution, and the settlement contract does **not** verify the STARK on chain. Validity proofs verified on Ethereum are on the [roadmap](/docs/roadmap).
 
-- **Decentralized Identity (DID):** W3C-compliant, privacy-preserving authentication that verifies PII with on-chain records without accessing any personal information. Supports self-sovereign, enterprise-managed, and service-issued DIDs.
+## Status labels
 
-- **Layer 2 Scaling:** High-throughput zkRollup engine built on Auspex, JMDT’s in-house STARK prover, for verifiable execution. Designed for faster settlements and large-scale concurrent transactions.
+Every component in these docs carries one of four labels, the same ones the whitepaper uses:
 
-- **AVC Consensus:** JMDT's **Asynchronous Validation Consensus** delivers:
-- Scalable and secure block finality via quorum-based buddy voting
-- Energy-efficient operation by eliminating mining
-- Low-latency, fault-tolerant propagation via Gossip Protocol
-- Designed for compatibility with the planned DAG-based L3 enterprise extensions
-
-- **Ethereum Interoperability:** Full EVM compatibility — deploy existing Ethereum smart contracts on JMDT without modification. Supports DeFi, NFT marketplaces, DAOs, and enterprise solutions.
-
-- **Immutable Storage via ThebeDB:** Tamper-proof, append-only audit trails across all data and DAG activity.
-
-- **Privacy-Preserving Queries:** DID-based access with zk-proofed data capture — enabling GDPR-compliant data sharing without exposing sensitive details.
-
-- **Enterprise Mesh Model** *(planned)*: Interoperable DAGs per organisation, enabling modular private ecosystems with shared L2 accountability — part of the L3 roadmap phase.
-
-## Core Objectives
-
-| Objective | Description |
+| Label | Meaning |
 |---|---|
-| **Scalability** | Design targets: >2,000 TPS on L2 via zkRollups; 10K+ TPS via the planned L3 DAG |
-| **Privacy** | End-to-end privacy via ZKPs and DID-based access controls |
-| **Security** | zkVM-based execution, AVC consensus, and reputation-weighted validator accountability |
-| **Interoperability** | Fully compatible with Ethereum and Web3 SDKs |
-| **Efficiency** | Bloom Filters reduce propagation redundancy; zkRollups optimise gas fees for L1 finality |
-| **Utility Token** | JMDT fuels transaction fees, network validation, DID operations, and L2 commitments |
+| **LIVE** | Running on JMDT mainnet in the default configuration |
+| **OPT-IN** | Built and shipped, but off by default or enabled per deployment |
+| **PARTIAL** | Built in part; the gap is stated next to the label |
+| **PLANNED** | Designed or intended, not built. Planned items appear only in the [roadmap](/docs/roadmap) |
 
-## JMDT at a Glance
+## JMDT at a glance
 
-JMDT cryptographically verifies humans through its ecosystem without exposing their identity — empowering users to monetise authentic data they actually own, and giving enterprises a verifiable chain of custody from human consent to predictive insight.
+| Component | Status | What it is |
+|---|---|---|
+| JMDN node | **LIVE** | The JMDT node, written in Go. The Whitepaper v3.0 was written against v3.0.0-beta.7 (10 December 2026); mainnet runs v3.0.0-beta.8 as of 15 December 2026 |
+| Mempool Routing Engine and mempool shards | **LIVE** | Routes each transaction to a shard by its sender |
+| Ordo | **LIVE** | JML's block builder |
+| AVC consensus | **LIVE** | Two-phase BFT with a committee of up to 7 |
+| ThebeDB | **LIVE** | The node's only storage backend |
+| Auspex | **LIVE** | STARK data-integrity proofs |
+| JMDTSettlement | **LIVE** | Records committed block ranges on Ethereum mainnet |
+| Decentralised identifiers (`did:jmdt`) | **LIVE** | A DID for every account |
+| Bridge to BNB Smart Chain | **LIVE** | Native JMDT locked on JMDT, BEP-20 issued on BNB Smart Chain |
+| State commitment | **PARTIAL** | The state root is a chained commitment to block history, not an authenticated commitment to account state |
+| Shared data lake (SuperJ, Hercules) | **PARTIAL** | Work in progress; the starting point of the Layer 3 DAG |
+| Staking and slashing | **OPT-IN** | Built, not enabled yet |
+| Layer 3 DAG, on-chain governance, validity proofs | **PLANNED** | See the [roadmap](/docs/roadmap) |
 
-→ [Explore the Architecture](/docs/architecture)
-→ [Understand AVC Consensus](/docs/bft)
-→ [Learn about Decentralised Identity](/docs/did)
-→ [Read the ZK Proof System](/docs/zk)
-→ [Start Building — Smart Contracts](/docs/smart-contract)
+## Where to go next
+
+→ [Architecture](/docs/architecture)
+→ [Transaction & block lifecycle](/docs/transaction-lifecycle)
+→ [AVC consensus](/docs/bft)
+→ [Proofs: Auspex](/docs/zk)
+→ [Settlement on Ethereum](/docs/settlement)
+→ [Network parameters — Mainnet](/docs/mainnet/mainnet-overview)
+→ [Get JMDT](/docs/get-jmdt)

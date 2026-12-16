@@ -20,8 +20,12 @@ module.exports = {
       label: 'Core Components',
       collapsed: false,
       items: [
-        'zk',
         'transaction-lifecycle',
+        'bft',
+        'node-selection',
+        'ordo',
+        'zk',
+        'settlement',
         'did',
         'did-jmdt-method',
         'tokenomics',
@@ -33,9 +37,7 @@ module.exports = {
             'jmdt-node',
             'running-a-node',
             'docker',
-            'node-selection',
             'avc',
-            'bft',
             'sequencer',
             'block',
             'block-gRPC',
@@ -85,7 +87,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Use Cases',
+      label: 'Applications',
       collapsed: false,
       items: [
         'use-cases',

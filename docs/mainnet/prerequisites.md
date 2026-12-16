@@ -82,7 +82,6 @@ sudo ufw reload
 Running a mainnet JMDN node requires JMDT for:
 
 - **Gas fees** — Paying for transactions you submit
-- **Enterprise access** — Paying for L3 DAG node allocations and data services
 
 Acquire JMDT on **Coinstore (JMDT/USDT)** — see [How to Get JMDT →](/docs/get-jmdt)
 

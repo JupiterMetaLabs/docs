@@ -1,164 +1,134 @@
 ---
 id: architecture
-title: Three-Layer Architecture
+title: System Architecture
 sidebar_label: Architecture
-description: JMDT's architecture — L2 ZK-Rollup + AVC consensus anchored to L1 Ethereum settlement, with a planned L3 Enterprise DAG layer. Learn how each layer ensures scalability, security, and privacy.
-keywords: [JMDT architecture, Ethereum Layer 2, ZK-Rollups, AVC consensus, three-layer blockchain, L2 architecture, L3 DAG, enterprise blockchain]
+description: JMDT system architecture — the JMDT Layer 2 network (JMDN, Mempool Routing Engine, Ordo, AVC, ThebeDB, Auspex) settling to Ethereum through JMDTSettlement, with SuperJ and Hercules as Layer 3 applications.
+keywords: [JMDT architecture, Ethereum Layer 2, Ordo, AVC consensus, Auspex, ThebeDB, JMDTSettlement, Mempool Routing Engine, Layer 3]
 ---
 
-# Architecture
+# System Architecture
 
-> JMDT is a multi-layered blockchain infrastructure designed to support **scalable, privacy-preserving**, and **enterprise-grade data processing** — from user consent to Ethereum finality.
+JMDT has **two network layers in production**: the JMDT Layer 2 network and Ethereum as Layer 1. Above them, SuperJ and Hercules are the Layer 3 applications. They share a data lake, which is work in progress and is the starting point of the Layer 3 DAG. The DAG itself is not built and is described in the [roadmap](/docs/roadmap) only.
 
-The system that ships today comprises two layers: **L2** (zkRollup + AVC consensus) anchored to **L1** (Ethereum). A third layer — **L3** enterprise DAGs — is planned and described below as forward-looking design; see the [roadmap](/docs/roadmap) for its phase.
+## The three layers
 
-## Architecture Overview
+| Layer | What runs there | Status |
+|---|---|---|
+| **L3** | SuperJ and Hercules, sharing a data lake | Applications **LIVE**; shared data lake **PARTIAL**; Layer 3 DAG **PLANNED** |
+| **L2** | The JMDT network running AVC consensus | **LIVE** |
+| **L1** | Settlement on Ethereum mainnet (`JMDTSettlement`) | **LIVE** |
+
+## Components and data flow
+
+Scope: the path of a transaction from a wallet to Ethereum. Dashed arrows are the settlement path; the dashed box is work in progress.
 
 ```mermaid
-graph TD
-    subgraph L3["Layer 3 — Enterprise DAG (planned)"]
-        A1["Enterprise DAG Nodes (per org/dApp)"]
-        A2["Pub/Sub DAG Mesh"]
-        A3["InterDAG Bridge"]
-        A4["Smart Contracts for Consent & Access"]
-        A1 --> A2
-        A2 --> A3
-    end
-    style L3 fill:#1a1a2e,stroke:#71a2e6,stroke-width:2px,color:#fff
-
-    subgraph L2["Layer 2 — ZK-Rollup & AVC"]
-        B1["zk Engine (STARK)"]
-        B2["DID Engine"]
-        B3["AVC Consensus Mechanism"]
-        B4["Sequencer + MemPool"]
-        B5["Auspex Prover"]
-        B6["JMDN (JMDT Decentralised Node)"]
-        B3 --> B4
-        B4 --> B5
-        B6 --> B3
-    end
-    style L2 fill:#0d0d1a,stroke:#8074d9,stroke-width:2px,color:#fff
-
-    subgraph L1["Layer 1 — Ethereum"]
-        C1["JMDT Smart Contracts"]
-        C2["L1 Finality Commit"]
-        C1 --> C2
-    end
-    style L1 fill:#050508,stroke:#df77a8,stroke-width:2px,color:#fff
-
-    L3 -->|"DAG state transitions committed as zk-proofs (planned)"| L2
-    L2 -->|"Block commitments anchored via ZK rollup contract"| L1
+flowchart TD
+    W["Wallet / dApp"] -->|signed tx| RPC["JMDN RPC"]
+    RPC -->|submit| MRE["Mempool Routing Engine"]
+    MRE -->|store by sender| SH["Mempool shards"]
+    MRE -->|pending txs| ORDO["Ordo (block builder)"]
+    ORDO -->|prove| AUS["Auspex prover"]
+    ORDO -->|ProcessBlock| COM["JMDN committee (n ≤ 7)"]
+    SEED["Seed nodes"] -->|committee snapshot| COM
+    COM -->|commit| DB["ThebeDB"]
+    ORDO -.->|settleBatch| L1["JMDTSettlement (Ethereum L1)"]
+    L3["SuperJ · Hercules + shared data lake"] -->|SuperJ txs| MRE
+    style L3 stroke-dasharray: 5 5
 ```
 
----
+JML operates the Mempool Routing Engine, the mempool shards, Ordo, Auspex and the seed nodes today.
 
-## Layer 3 — Enterprise DAG & Consent Infrastructure *(planned)*
+### JMDN node — **LIVE**
 
-:::info Roadmap item
-Layer 3 is forward-looking design, not a live capability. This section describes the target architecture; see the [roadmap](/docs/roadmap) for its phase.
+The JMDT node, written in Go. It serves the Ethereum JSON-RPC interface, executes transactions in an embedded EVM, takes part in consensus when seated on a committee, and stores state in ThebeDB. The Whitepaper v3.0 was written against **v3.0.0-beta.7** (10 December 2026); mainnet runs v3.0.0-beta.8 as of 15 December 2026. See [JMDN](/docs/jmdt-node).
+
+### Mempool Routing Engine and mempool shards — **LIVE**
+
+An external service that assigns each incoming transaction to a mempool shard by its sender, so that one sender's transactions stay together and in nonce order. See [Transaction lifecycle](/docs/transaction-lifecycle).
+
+### Ordo — **LIVE**
+
+JML's block builder, formerly called the Orchestrator. A Go service that takes pending transactions from the MRE, forms blocks, requests proofs from Auspex, submits blocks to JMDN, and commits ranges of blocks to Ethereum. See [Ordo](/docs/ordo).
+
+### Auspex — **LIVE**
+
+JML's STARK prover. It proves that blocks are correctly formed and hash-linked. See [Proofs: Auspex](/docs/zk).
+
+### Seed nodes — **LIVE**
+
+A registry of JMDN peers that also publishes the signed committee snapshot from which committees are drawn. See [Committee selection](/docs/node-selection).
+
+### JMDTSettlement — **LIVE**
+
+The Ethereum mainnet contract that records committed ranges of JMDT blocks. See [Settlement on Ethereum](/docs/settlement).
+
+### Shared data lake — **PARTIAL**
+
+A data lake shared by SuperJ and Hercules, the Layer 3 applications. It is work in progress, and it is the starting point of the Layer 3 DAG. See [Use cases](/docs/use-cases).
+
+## Execution and EVM compatibility
+
+### Accounts and transactions — **LIVE**
+
+JMDT uses Ethereum's account model. Transactions are signed with secp256k1 ECDSA and accepted in the legacy, EIP-2930 and EIP-1559 formats with EIP-155 replay protection. The native coin is JMDT. There is no in-protocol issuance: the node never mints or burns the native coin, and balances only move between accounts.
+
+### EVM — **LIVE**
+
+JMDN embeds go-ethereum's EVM (v1.17.5). All forks from Homestead through **Shanghai** are active from genesis; **Cancun is not enabled**. Contracts compiled for the `shanghai` target (including `PUSH0`) run unchanged. Features introduced in Cancun or later, such as transient storage and blob transactions, are not available.
+
+### Fees — **LIVE** {#fees}
+
+JMDT does not use an EIP-1559 market base fee.
+
+| Rule | Value |
+|---|---|
+| Base price | Fixed at **35 gwei** per unit of gas |
+| Type-2 (EIP-1559) effective price | `min(maxFeePerGas, 35 gwei + tip)` |
+| Per-transaction gas limit | 30,000,000 |
+| Fee charged | Gas **limit** × effective gas price. Unused gas is not refunded; receipts report the gas actually used separately |
+| Where the fee goes | Half (rounded down) to the zkVM account. On mainnet the rest goes to the signers of the parent block's certificate; where signer rewards are not enabled, to the block's coinbase |
+
+Example: a transfer sent with a gas limit of 21,000 at the base price costs 21,000 × 35 gwei = 0.000735 JMDT.
+
+:::tip Set the gas limit carefully
+Because the fee is charged on the gas limit, not on gas used, set the gas limit close to the `eth_estimateGas` result.
 :::
 
-Layer 3 will be the enterprise data layer. Each organisation or dApp (e.g., SuperJ, Hercules, finance, healthcare) will deploy a **private DAG (Directed Acyclic Graph) node** for high-throughput, localised operations.
+### JSON-RPC interface — **LIVE**
 
-### Enterprise DAG Nodes
+Each node exposes an Ethereum-compatible JSON-RPC endpoint over HTTP and WebSocket. Supported methods include `eth_chainId`, `eth_blockNumber`, `eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, `eth_getStorageAt`, `eth_call`, `eth_estimateGas`, `eth_gasPrice`, `eth_feeHistory`, `eth_getBlockByNumber` / `ByHash`, `eth_getTransactionByHash`, `eth_getTransactionReceipt`, `eth_getLogs` and `eth_sendRawTransaction`, together with WebSocket subscriptions to new heads, logs and pending transactions.
 
-- DAG nodes will synchronise internally using **RAFT consensus**, with state transitions periodically committed to L2
-- Design target: **10,000+ TPS** for enterprise-scale data operations
-- Each node will be permissioned, independently scalable, and anchored to JMDT Layer 2 for rollup-based finality and zk-proof auditability
+JMDT-specific methods are `jmdt_getBlockHashes`, `jmdt_getCertifiedBlock` and `jmdt_getTransactionStatus`. Unsupported methods return the standard `-32601` error. See the [JSON-RPC reference](/docs/gETH).
 
-### Smart Contracts for Consent & Access
+### State commitment — **PARTIAL** {#state-commitment}
 
-- Will govern user onboarding, consent capture, and access rights for data exchange
-- Only anonymised data will be published to DAGs post-consent
+Each block carries a transactions root (a SHA-256 binary Merkle tree over the block's transactions) and a state root defined as `keccak256(parentStateRoot ‖ blockHash)`. The node also computes a keccak fingerprint over all account and contract state as a consistency check between nodes.
 
-### InterDAG Bridge
+The state root is therefore a chained commitment to block history, **not an authenticated commitment to account state**. An authenticated state root is on the [roadmap](/docs/roadmap).
 
-- Will facilitate cross-enterprise collaboration using shared smart contracts
-- Will enable access requests, logging, and secure off-chain queries between DAG nodes
+## Storage: ThebeDB — **LIVE**
 
-### Pub/Sub DAG Mesh
+ThebeDB is JML's storage engine and the node's only storage backend. It combines:
 
-- Will support streaming analytics and real-time data ingestion via Pub/Sub architecture
-- Every node will build **vertices and branches**, logged with persistent storage and synchronised using RAFT
+- an append-only key–value log in BadgerDB, which is the system of record for blocks, transactions and state changes;
+- a projection of that log into PostgreSQL, maintained by two-phase commit, which serves queries such as balances, transaction history and explorer views;
+- a change-data-capture event log for downstream consumers.
 
----
+Separating the write-optimised log from the query store keeps block commitment fast while letting the node answer rich queries without a separate indexer. ThebeDB has run in production on mainnet since JMDN v3.0.0-beta.6; v3.0.0-beta.6 and v3.0.0-beta.7 both use ThebeDB v0.2.0.
 
-## Layer 2 — ZK-Enabled State & Rollup Layer
+**Sync — LIVE.** FastSync, the protocol by which a node catches up from its peers, runs on ThebeDB and is enabled on all nodes.
 
-Layer 2 is the core JMDT chain — where consensus is reached, identities are verified, and zk-proofs are generated and aggregated before Ethereum settlement.
+## Network layer — **LIVE**
 
-### zk Engine (STARK)
+Nodes communicate over libp2p with TCP and QUIC transports secured by TLS 1.3. Blocks and consensus messages travel over GossipSub topics and direct streams. Peers are discovered via mDNS and the seed-node registry, which also tracks liveness and serves the committee snapshot.
 
-JMDT's proofs are generated by **Auspex**, an in-house FRI STARK prover operating over the Goldilocks field with keccak-256 hashing. The proof system is STARK-based:
-- **zk-STARKs** — quantum-resistant, no trusted setup; used for transaction-level validation and large-scale state aggregation
+## Trust model today
 
-Blocks are committed and **anchored to Ethereum L1 via the ZK rollup contract**. Proof generation is integrated into the pipeline, with full state-transition proving being completed.
-
-### DID Engine
-
-Provides W3C-compliant Decentralised Identity, allowing private yet verifiable authentication across all L2 and L3 operations.
-
-### AVC Consensus Mechanism
-
-JMDT's **Asynchronous Validation Consensus (AVC)** combines:
-- **VRF-based committee selection** — randomised validator committees drawn from an authenticated validator set
-- **Asynchronous quorum validation** — no global timing required; two-phase BFT with BLS aggregate signatures and a `(2n+2)/3` (≥⅔) quorum
-- **Equivocation detection** — conflicting votes from the same validator are detected and rejected
-- **Gossip-based propagation** — efficient dissemination of transactions, votes, and block commitments
-- **CRDT-driven conflict resolution** — convergence guaranteed even under network partitions
-
-See [AVC Consensus →](/docs/bft) for full details.
-
-### Sequencer & MemPool
-
-Manages transaction ordering and batching for the L2 chain. External ordering is provided by the **Espresso Sequencer** (namespace 7000700) — see the [transaction lifecycle](/docs/transaction-lifecycle) for details.
-
-### Auspex Prover
-
-JMDT's in-house FRI STARK prover. It generates the block-commitment proofs feeding the L1 anchoring pipeline, with full state-transition proving being completed.
-
-### JMDN — JMDT Decentralised Node
-
-The **JMDT Decentralised Node (JMDN)** is the primary network node binary. All JMDN nodes participate in AVC consensus, propagate blocks and votes via the Gossip Protocol, and maintain the ThebeDB-backed immutable ledger.
-
----
-
-## Layer 1 — Ethereum Settlement Layer
-
-Ethereum serves as the **foundational settlement layer** for JMDT, providing censorship-resistance, security, and global finality.
-
-### JMDT Smart Contracts
-
-- Receive L2 block commitments and anchor them on Ethereum via the ZK rollup contract
-- Audited by independent firms prior to mainnet deployment
-- Open-sourced for full transparency
-
-### L1 Finality Commit
-
-- Ensures integrity and auditability of enterprise and validator activity
-- Supports transparent public settlement while preserving L3 data privacy
-- All L2 transactions committed to Ethereum dynamically based on optimal gas fees and block time
-
----
-
-## Key Properties
-
-| Property | Description |
+| Part | What you rely on |
 |---|---|
-| **Privacy-Preserving** | DID verification, ZK proof data validation — personal data is verified without being shared |
-| **Enterprise-First** | Planned L3 DAG Mesh Network for private computation, internal tokenisation, and industry-specific logic |
-| **Verifiable Rollups** | Auspex-based rollup pipeline anchors block commitments to Ethereum; full state-transition proving being completed |
-| **Scalable** | Design targets: 2,000+ TPS on L2; 10,000+ TPS on the planned L3 DAG |
-| **Composable** | Every layer is independently upgradeable and EVM-compatible |
-
----
-
-## Trust Model
-
-| Layer | Trust Model | Threats Mitigated |
-|---|---|---|
-| **L1 (Ethereum)** | Ethereum finality and censorship-resistance | Network reorgs, malicious smart contracts |
-| **L2 (JMDT Chain)** | ≥ 2/3 honest, randomised validators in AVC | Sybil attacks, block manipulation, equivocation |
-| **L3 (Enterprise DAG, planned)** | Internal integrity within enterprise | Insider tampering, unauthorised data access |
-| **ZK Proof System** | Soundness of zk-STARK cryptographic assumptions | Proof forgery, data leakage |
-| **Auspex Prover** | Deterministic proof generation | Non-determinism, circuit manipulation |
+| **Block production** | Ordo, a single service operated by JML. Decentralised block production is on the roadmap |
+| **Finality on JMDT** | At least ⌈2n/3⌉ honest members of each AVC committee (with n = 7: quorum 5, tolerating 2 Byzantine members) |
+| **Proofs** | Auspex proofs make committed block data tamper-evident. They do not prove signatures, state transitions or EVM execution |
+| **Settlement on Ethereum** | Three of four committee attesters, operated by JML. The contract does not verify the STARK on chain |
+| **State** | Not yet provable to light clients; the state root is not an authenticated commitment |

@@ -8,8 +8,6 @@ keywords: [JMDT testnet, chain ID 8000800, JMDT testnet RPC, testnet node, JMDT 
 
 # JMDT Testnet
 
-> *The Truth Layer for Verifiable Information — safe to experiment on JMDT Testnet.*
-
 The **JMDT Testnet** is the public staging network for developers, node operators, and validators who want to build, test, and explore the JMDT ecosystem without using real tokens. It mirrors the mainnet stack — same JMDN binary, same AVC consensus, same smart contract environment — but with no financial risk.
 
 ---
@@ -20,11 +18,11 @@ The **JMDT Testnet** is the public staging network for developers, node operator
 |---|---|
 | **Network Name** | JMDT Testnet |
 | **Chain ID** | `8000800` |
-| **Native Token** | JMDT (testnet — no real value) |
+| **Native Coin** | tJMDT (1 trillion, pre-mined; no real value) |
 | **RPC URL** | `https://testnetrpc.jmdt.io` |
 | **Seed Node** | `34.134.156.196` |
 | **Consensus** | AVC (Asynchronous Validation Consensus) |
-| **L1 Settlement** | Ethereum Sepolia |
+| **Settlement layer** | Ethereum Sepolia |
 
 ---
 
@@ -80,12 +78,10 @@ This address is configured in your `jmdn.yaml` during node setup. See [Install &
 
 Testnet JMDT tokens (tJMDT) are free and available via the **JMDT Faucet** at [faucet.jmdt.io](https://faucet.jmdt.io).
 
-Once live, the faucet will allow you to:
+The faucet lets you:
 - Connect your EVM-compatible wallet
 - Request testnet JMDT tokens
 - Start deploying contracts and testing node operations immediately
-
-Watch [jmdt.io](https://jmdt.io) for the faucet launch announcement.
 
 ---
 
@@ -95,8 +91,7 @@ Watch [jmdt.io](https://jmdt.io) for the faucet launch announcement.
 |---|---|
 | **Run a JMDN node** | Full node with AVC consensus participation |
 | **Deploy smart contracts** | EVM-compatible, identical to mainnet behaviour |
-| **Test DID operations** | Register and resolve W3C DID documents |
-| **Test enterprise DAG** | L3 DAG node operations in a safe environment |
+| **Test DID lookups** | Every account gets a `did:jmdt` identifier when it first receives a transfer |
 | **Validate integrations** | Test your dApp against real JMDT APIs before mainnet |
 
 ---

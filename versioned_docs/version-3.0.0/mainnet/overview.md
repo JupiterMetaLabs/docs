@@ -8,9 +8,7 @@ keywords: [JMDT mainnet, chain ID 7000700, JMDT RPC, mainnet node, JMDT Layer 2 
 
 # JMDT Mainnet
 
-> *The Truth Layer for Verifiable Information — live on JMDT Mainnet.*
-
-The **JMDT Mainnet** is the production Layer 2 network anchored to Ethereum. All real JMDT tokens, deployed smart contracts, enterprise DAG operations, and DID registrations are live on mainnet. This is the network you connect to for production workloads.
+The **JMDT Mainnet** is the production Layer 2 network anchored to Ethereum. Real JMDT, deployed smart contracts and account DIDs live on mainnet. This is the network you connect to for production workloads.
 
 ---
 
@@ -20,11 +18,14 @@ The **JMDT Mainnet** is the production Layer 2 network anchored to Ethereum. All
 |---|---|
 | **Network Name** | JMDT Mainnet |
 | **Chain ID** | `7000700` |
-| **Native Token** | JMDT |
-| **RPC URL (Primary)** | `https://mainnetrpc.jmdt.io` |
-| **RPC URL (Alias)** | `https://rpc.jmdt.io` |
+| **Native Coin** | JMDT |
+| **RPC URLs** | `https://globalrpc.jmdt.io`, `https://mainnetrpc.jmdt.io`, `https://rpc.jmdt.io` |
+| **Explorer** | `https://explorer.jmdt.io` |
 | **Consensus** | AVC (Asynchronous Validation Consensus) |
-| **L1 Settlement** | Ethereum |
+| **Settlement layer** | Ethereum mainnet, [`JMDTSettlement`](/docs/settlement) at `0x486d8485990166744dfF45A5d0dAce82C0894275` |
+| **Node release** | JMDN v3.0.0-beta.8 (reported by the mainnet RPC on 15 December 2026; the Whitepaper v3.0 was written against v3.0.0-beta.7) |
+| **EVM** | Forks up to Shanghai; Cancun not enabled |
+| **Gas price** | Fixed base price of 35 gwei |
 
 ---
 
@@ -51,11 +52,12 @@ To connect MetaMask or any EVM-compatible wallet to JMDT Mainnet:
 JMDT Mainnet exposes standard JSON-RPC over HTTPS:
 
 ```
+https://globalrpc.jmdt.io
 https://mainnetrpc.jmdt.io
 https://rpc.jmdt.io
 ```
 
-Both endpoints are interchangeable. The `rpc.jmdt.io` alias is recommended for applications that need a stable short URL.
+The endpoints are interchangeable. The `rpc.jmdt.io` alias is recommended for applications that need a stable short URL.
 
 **Example — check latest block:**
 
@@ -81,11 +83,12 @@ This address is configured in your `jmdn.yaml` during node setup. See [Install &
 
 ## What's on Mainnet
 
-- **JMDT token** — The production ERC-20-compatible Layer 2 token (acquire via [Coinstore](/docs/get-jmdt))
-- **AVC consensus** — Live VRF-based buddy selection, BFT finality in ~3–10 seconds
-- **Enterprise DAG (L3)** — Production DAG nodes operated by enterprise customers
-- **DID registry** — Live W3C-standard DID documents and key management
-- **Smart contracts** — EVM-compatible contracts deployed via Solidity
+- **JMDT** — the native coin of the network (not an ERC-20 token); see [Get JMDT](/docs/get-jmdt)
+- **AVC consensus** — committee of up to 7 nodes, two-phase BFT with a ⌈2n/3⌉ quorum; see [AVC Consensus](/docs/bft)
+- **Layer 3 applications** — SuperJ and Hercules; the Layer 3 DAG is planned, not built (see the [roadmap](/docs/roadmap))
+- **DIDs** — every account has a `did:jmdt` identifier; see [Decentralised identity](/docs/did)
+- **Smart contracts** — EVM-compatible contracts compiled for the `shanghai` target
+- **Settlement** — ranges of blocks recorded on Ethereum mainnet; see [Settlement](/docs/settlement)
 
 ---
 
@@ -93,7 +96,7 @@ This address is configured in your `jmdn.yaml` during node setup. See [Install &
 
 Running a mainnet node involves **real JMDT tokens** and connects to the live production network. Make sure you:
 
-- Have a server meeting the [hardware prerequisites](./prerequisites)
+- Have a server meeting the [hardware prerequisites](./prerequisites.md)
 - Have JMDT for gas fees (acquire via [Coinstore](/docs/get-jmdt))
 - Are familiar with the [JMDN build process](/docs/running-a-node)
 - Keep your node key and config files secured

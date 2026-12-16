@@ -75,7 +75,7 @@ If you have questions about a specific account, contact
 
 ## Network upgrade at block 24,800 {#network-upgrade-at-block-24800}
 
-A later, smaller upgrade took effect on JMDT mainnet at **block 24,800**.
+A later, smaller upgrade took effect on JMDT mainnet at **block 24,800**, produced on 4 December 2026 at 05:38:58 UTC.
 
 From this block, the block hash also covers the block's **coinbase**, **zkVM address** and **timestamp**, not only its transactions. Hashes of blocks before 24,800 are unchanged.
 
