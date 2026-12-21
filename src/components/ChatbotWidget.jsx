@@ -568,11 +568,6 @@ export default function ChatbotWidget() {
 
   return (
     <>
-      <button className="jmdt-fab" onClick={() => setIsOpen(true)} title="Quick Search & AI">
-        <img src="/icons/search_icon.svg" alt="" width="18" height="18" className="jmdt-fab-icon" />
-        <span className="jmdt-fab-text">Search docs</span>
-      </button>
-
       {isOpen && (
         <div style={styles.backdrop} data-lenis-prevent onClick={() => setIsOpen(false)}>
           {/* Width-lock wrapper — everything inside matches search bar width */}
@@ -590,6 +585,7 @@ export default function ChatbotWidget() {
               <input
                 ref={inputRef}
                 style={styles.searchInput}
+                aria-label="Search documentation or ask Zara"
                 placeholder={view === 'chat' ? "Ask Zara another question..." : "Search docs..."}
                 value={query}
                 onChange={e => {
@@ -683,42 +679,6 @@ export default function ChatbotWidget() {
 
       <style>{`
         @keyframes jmdt-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-        .jmdt-fab {
-          position: fixed;
-          bottom: 56px;
-          right: 75px;
-          width: 119px;
-          height: 45px;
-          padding: 13px;
-          border-radius: 4px;
-          /* solid bg so button is visible against dark hero */
-          background: #1a1a1a;
-          /* gradient border via background-clip trick (border-image kills border-radius) */
-          background-image:
-            linear-gradient(#1a1a1a, #1a1a1a),
-            linear-gradient(180deg, rgba(6, 6, 6, 0.22) 0%, rgba(71, 42, 92, 0.22) 100%);
-          background-origin: padding-box, border-box;
-          background-clip: padding-box, border-box;
-          border: 1px solid transparent;
-          backdrop-filter: blur(3.9px);
-          box-shadow: 0px 2px 7.7px 0px rgba(124, 83, 164, 0.17);
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          cursor: pointer;
-          z-index: 9999;
-        }
-        .jmdt-fab-icon { width: 18px; height: 18px; flex-shrink: 0; }
-        .jmdt-fab-text {
-          font-family: 'Iosevka Charon Mono', 'Courier New', monospace;
-          font-weight: 400;
-          font-size: 12px;
-          line-height: 20px;
-          letter-spacing: 0;
-          vertical-align: middle;
-          color: #717173;
-          white-space: nowrap;
-        }
         /* Hide scrollbar in content area */
         .jmdt-no-scroll::-webkit-scrollbar { display: none; }
       `}</style>

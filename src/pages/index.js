@@ -1,119 +1,43 @@
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
-import Lenis from 'lenis';
-import JmdtHomeNeubrutalismBody from '../components/JmdtHomeNeubrutalismBody';
+import Link from '@docusaurus/Link';
 
-// SVG icon components — no emoji
-const IconShield = () => (
-  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 2L3 7v5c0 5.25 3.75 10.05 9 11 5.25-.95 9-5.75 9-11V7l-9-5z" />
-    <path d="M9 12l2 2 4-4" />
-  </svg>
-);
-
-const IconLayers = () => (
-  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polygon points="12 2 2 7 12 12 22 7 12 2" />
-    <polyline points="2 17 12 22 22 17" />
-    <polyline points="2 12 12 17 22 12" />
-  </svg>
-);
-
-const IconCode = () => (
-  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polyline points="16 18 22 12 16 6" />
-    <polyline points="8 6 2 12 8 18" />
-  </svg>
-);
-
-const IconNetwork = () => (
-  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="5" r="2" />
-    <circle cx="5" cy="19" r="2" />
-    <circle cx="19" cy="19" r="2" />
-    <line x1="12" y1="7" x2="5" y2="17" />
-    <line x1="12" y1="7" x2="19" y2="17" />
-    <line x1="5" y1="19" x2="19" y2="19" />
-  </svg>
-);
-
-const FeatureList = [
-  {
-    title: 'THE TRUTH LAYER',
-    Icon: IconShield,
-    color: 'var(--nb-orange)',
-    description: (
-      <>
-        Committed block data on JMDT is tamper-evident: every block is hash-linked, proved by the Auspex STARK prover, and ranges of blocks are recorded on Ethereum.
-      </>
-    ),
-  },
-  {
-    title: 'STARK INTEGRITY PROOFS',
-    Icon: IconLayers,
-    color: 'var(--nb-blue)',
-    description: (
-      <>
-        Auspex, an in-house FRI-based STARK prover with no trusted setup, proves that blocks are correctly formed and hash-linked. Validity proofs of execution are on the roadmap.
-      </>
-    ),
-  },
-  {
-    title: 'DECENTRALIZED IDENTITY',
-    Icon: IconNetwork,
-    color: 'var(--nb-yellow)',
-    description: (
-      <>
-        Every account has a pseudonymous did:jmdt identifier bound to its key pair. It carries no personal data; identity verification is done by applications such as SuperJ.
-      </>
-    ),
-  },
-  {
-    title: 'EVM COMPATIBLE',
-    Icon: IconCode,
-    color: 'var(--nb-orange)',
-    description: (
-      <>
-        Full Ethereum Virtual Machine compatibility — deploy existing Solidity contracts without modification using Hardhat, Foundry, or any standard EVM toolchain.
-      </>
-    ),
-  },
+const tracks = [
+  ['Understand the network', 'Explore the layers and follow a transaction from submission to settlement.', 'architecture'],
+  ['Deploy a contract', 'Check EVM support and start building on the test network.', 'smart-contract'],
+  ['Run a node', 'Review prerequisites, configure the node and follow the bootstrap process.', 'running-a-node'],
 ];
 
-const NetworkStats = [
-  { label: 'Mainnet Chain ID', value: '7000700' },
-  { label: 'Testnet Chain ID', value: '8000800' },
-  { label: 'Settlement', value: 'Ethereum' },
-  { label: 'Consensus', value: 'AVC' },
-  { label: 'Compatibility', value: 'EVM' },
+const topics = [
+  ['Transaction lifecycle', 'transaction-lifecycle'], ['Ordo', 'ordo'], ['AVC consensus', 'bft'],
+  ['Auspex proofs', 'zk'], ['Ethereum settlement', 'settlement'], ['Decentralised identity', 'did'],
+  ['Tokenomics', 'tokenomics'], ['Chain upgrades', 'chain-upgrade-2026'], ['Change log', 'changelog'],
 ];
+
+function NetworkPanel() {
+  const [network, choose] = useState('testnet');
+  const [note, setNote] = useState('');
+  const rpc = 'https://' + network + 'rpc.jmdt.io';
+  return <section className="guide-network" aria-label="Network settings">
+    <div className="guide-toggle">
+      {['testnet','mainnet'].map(n => <button key={n} aria-pressed={n === network}
+        onClick={() => { choose(n); setNote(''); }}>{n === 'testnet' ? 'Testnet' : 'Mainnet'}</button>)}
+    </div>
+    <dl>
+      <dt>Chain ID</dt><dd>{network === 'testnet' ? '8000800' : '7000700'}</dd>
+      <dt>RPC endpoint</dt><dd><code>{rpc}</code></dd>
+    </dl>
+    <button className="copy-rpc" onClick={async () => {
+      try { await navigator.clipboard.writeText(rpc); setNote('Copied'); }
+      catch { setNote('Select the endpoint above to copy it.'); }
+    }}>Copy RPC</button>
+    <span role="status">{note}</span>
+    <Link to={'/docs/' + network + '/' + network + '-overview'}>View {network} settings →</Link>
+  </section>;
+}
 
 export default function Home() {
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      direction: 'vertical',
-      gestureDirection: 'vertical',
-      smooth: true,
-      mouseMultiplier: 1,
-      smoothTouch: false,
-      touchMultiplier: 2,
-    });
-
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
-
-    return () => {
-      lenis.destroy();
-    };
-  }, []);
-
   return (
     <Layout title="JMDT Documentation" description="The Truth Layer for Verifiable Information — Ethereum Layer 2 blockchain with Zero-Knowledge Proofs and Decentralized Identity.">
 
@@ -369,7 +293,28 @@ gtag('config', 'G-8N3L9Z2Z9X');
 }
         `}</script>
       </Head>
-      <JmdtHomeNeubrutalismBody />
+      <main className="guide">
+        <section className="guide-hero">
+          <div>
+            <span className="guide-label">JMDT Documentation</span>
+            <h1>Build on JMDT.</h1>
+            <p>Connect to the network, deploy an application or inspect how JMDT records commitments on Ethereum.</p>
+            <Link className="guide-start" to="/docs/intro">Get started</Link>
+            <a href="https://explorer.jmdt.io">Explorer →</a>
+          </div>
+          <NetworkPanel />
+        </section>
+        <h2>Where would you like to start?</h2>
+        <div className="guide-paths">{tracks.map(([title, description, slug], i) =>
+          <Link key={slug} to={'/docs/'+slug}>
+            <span className="guide-label">0{i+1}</span><h3>{title}</h3><p>{description}</p>
+          </Link>)}</div>
+        <h2>Protocol reference</h2>
+        <div className="guide-topics">{topics.map(([label,slug]) =>
+          <Link key={slug} to={'/docs/'+slug}>{label}<span aria-hidden="true">→</span></Link>)}
+        </div>
+        <div id="google_translate_element" />
+      </main>
     </Layout>
   );
 }

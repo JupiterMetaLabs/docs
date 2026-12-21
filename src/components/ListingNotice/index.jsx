@@ -5,7 +5,7 @@ const DISMISS_KEY = 'jmdt_listing_notice_dismissed_v5';
 /**
  * Anti-scam listing notice: JMDT trades only on Coinstore and, on BNB Chain,
  * on PancakeSwap v3 at one official token address. Standard closable
- * warning ribbon fixed at the bottom of the viewport — same style and copy
+ * warning ribbon in the footer — same style and copy
  * as jmdt.io, explorer.jmdt.io and faucet.jmdt.io. Inline-styled (the docs
  * site has no Tailwind); dismissal persists in localStorage.
  * SSR-safe: hidden on the server AND on first client render, revealed in a
@@ -40,7 +40,7 @@ export default function ListingNotice() {
       role="note"
       aria-label="Official listing notice"
       style={{
-        position: 'fixed',
+        position: 'relative',
         bottom: 0,
         left: 0,
         right: 0,
