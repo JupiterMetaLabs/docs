@@ -94,3 +94,8 @@ html[data-theme=light] .navbar__logo img {filter:brightness(0)}
  .guide-hero {padding:24px 16px}
  .guide h3 {margin-top:16px}
 }
+
+.markdown table {display:block;max-width:100%;overflow-x:auto;overflow-wrap:break-word;word-break:normal}
+.markdown th {white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.markdown td code {overflow-wrap:anywhere}
+.markdown :is(h1,h2,h3,h4),.menu__link,.table-of-contents__link {word-break:normal;overflow-wrap:break-word}

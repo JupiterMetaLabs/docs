@@ -60,6 +60,7 @@ module.exports = {
         'roadmap',
         'chain-upgrade-2026',
         'migration-v1-to-v2',
+        'migration-v2-to-v3',
         'changelog',
       ],
     },
