@@ -313,7 +313,6 @@ gtag('config', 'G-8N3L9Z2Z9X');
         <div className="guide-topics">{topics.map(([label,slug]) =>
           <Link key={slug} to={'/docs/'+slug}>{label}<span aria-hidden="true">→</span></Link>)}
         </div>
-        <div id="google_translate_element" />
       </main>
     </Layout>
   );

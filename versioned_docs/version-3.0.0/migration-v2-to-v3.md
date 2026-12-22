@@ -5,6 +5,10 @@ sidebar_label: v2 → v3 Migration
 description: Plan the transition to ThebeDB, check node synchronization and validate application integrations.
 ---
 
+:::danger Support for v2 has ended
+Since **1 December 2026**, the network supports **only v3 nodes**.
+:::
+
 Use this guide to move an existing operator setup to the stack described in the v3 documentation. The documentation version is not a binary release tag. Confirm the approved JMDN build for your network before changing a running node.
 
 ## What changes

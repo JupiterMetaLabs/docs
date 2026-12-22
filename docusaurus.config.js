@@ -215,14 +215,13 @@ module.exports = {
                     editUrl: 'https://github.com/JupiterMetaLabs/docs/edit/main/',
                     // ── AEO: Breadcrumb structured data for every doc page ─────────
                     breadcrumbs: true,
-                    // ── Versioning: 2.0.x is what users see; 1.x is archived with
-                    //    Docusaurus's standard "unmaintained" banner on every page.
+                    // Keep archived versions accessible for historical reference.
                     lastVersion: '3.0.0',
                     versions: {
                         current: { label: 'Next (unreleased)', path: 'next' },
                         '3.0.0': { label: '3.0.0 (current)' },
-                        '2.0': { label: '2.0.x', banner: 'unmaintained' },
-                        '1.x': { label: '1.x (deprecated)', banner: 'unmaintained' },
+                        '2.0': { label: '2.0.x (unsupported)', banner: 'unmaintained' },
+                        '1.x': { label: '1.x (unsupported)', banner: 'unmaintained' },
                     },
                 },
                 // ── SEO: Sitemap auto-generation ─────────────────────────────────
