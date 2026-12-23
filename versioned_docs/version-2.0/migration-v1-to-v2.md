@@ -2,21 +2,18 @@
 id: migration-v1-to-v2
 title: Migrating from v1.x to v2.0
 sidebar_label: v1 → v2 Migration
-description: Operator guide for upgrading a JMDN node from the deprecated v1.x line to v2.0 — what changed, the upgrade procedure, and configuration implications. v1.x nodes no longer participate in the network as of 1 August 2026.
+description: Historical changes from v1.x to v2 and current migration guidance for JMDN v3.
 keywords: [JMDN upgrade, v1 to v2 migration, JMDT node upgrade, deprecated v1, AVC consensus upgrade]
 ---
 
 # Migrating from v1.x to v2.0
 
-:::danger v1.x support has ended
-As of **1 August 2026**, the network no longer accepts legacy-format consensus messages.
-**v1.x nodes can no longer participate** — they will connect but their consensus messages
-are rejected. Upgrading to v2.0 is required to validate, propose, or serve the network.
+:::danger Support for v1.x and v2 has ended
+Since **1 December 2026**, the network supports **only v3 nodes**. The network has rejected v1.x consensus messages since **1 August 2026**, even when a node connects successfully.
+
+If you run v2, follow the [v2 → v3 migration guide](/docs/migration-v2-to-v3).
+If you still run v1.x, review the [current node setup guide](/docs/running-a-node) before changing your configuration.
 :::
-
-*Page updated: 9 August 2026.*
-
----
 
 ## What Changed in 2.0
 
@@ -39,14 +36,17 @@ Because the consensus message format changed, v1.x and v2.0 nodes do not interop
 
 ---
 
-## Upgrade Procedure
+## Historical upgrade procedure
+
+<details>
+<summary>Archived v1.x → v2 steps for reference only</summary>
 
 1. **Stop the v1.x node** and take it out of any process supervision (systemd, Docker
    restart policies) so it does not restart mid-upgrade.
 2. **Back up your node identity and configuration** — your key material, `jmdn.yaml`,
    and any operator tooling configuration. Keys carry over; configuration does not
    (see below).
-3. **Install the v2.0 binary** by following the current install guide for your network:
+3. **Install the v2.0 binary** using the installation instructions available at the time. Current network guides are available here:
    [Mainnet install →](/docs/mainnet/mainnet-install) or
    [Testnet install →](/docs/testnet/testnet-install).
 4. **Recreate your configuration from the v2 template** in the install guide rather than
@@ -60,26 +60,12 @@ Because the consensus message format changed, v1.x and v2.0 nodes do not interop
    ID (e.g. `Network: mainnet | Chain ID: 7000700`), and the node should begin syncing
    blocks. Cross-check progress against the [explorer](https://explorer.jmdt.io).
 
----
+</details>
 
-## FAQ
+## Current guidance
 
-**Can I run v1.x a little longer?**
-No — the cutoff is already enforced. A v1.x node may stay online but contributes nothing:
-its consensus messages are rejected by the network.
-
-**Do my keys change?**
-No. Node identity and key material carry over; only the binary, configuration, and data
-directory are replaced.
-
-**Is testnet affected the same way?**
-Yes — the same v2.0 requirement applies on both networks.
-
-**Where do I get help?**
-The [Telegram community](https://t.me/jmdtblockchain) and the install guides above. For
-suspected bugs, open an issue on [GitHub](https://github.com/JupiterMetaLabs).
-
----
+For help with migration, contact the [Telegram community](https://t.me/jmdtblockchain).
+Report suspected bugs on [GitHub](https://github.com/JupiterMetaLabs).
 
 ## Related
 

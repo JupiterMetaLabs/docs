@@ -125,6 +125,15 @@ module.exports = {
     themes: ['@docusaurus/theme-mermaid'],
 
     plugins: [
+        // Webpack 5.114 validates webpackbar 6's display options as ProgressPlugin options.
+        // Omit just the progress display while retaining Webpack's config checks.
+        () => ({
+            name: 'omit-incompatible-progress-display',
+            configureWebpack(config) {
+                config.plugins = config.plugins.filter(plugin => plugin?.constructor?.name !== 'WebpackBarPlugin');
+                return {};
+            },
+        }),
         // X (Twitter) conversion tracking base code — headTags does not support
         // inline scripts, so this is injected via the plugin injectHtmlTags API.
         function xConversionPixel() {
@@ -135,7 +144,27 @@ module.exports = {
                         headTags: [
                             {
                                 tagName: 'script',
-                                innerHTML: `!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');twq('config','recrv');`,
+                                innerHTML: `
+(function () {
+  // X inserts decorative conversion beacons asynchronously.
+  function markPixel(img) {
+    if (img instanceof HTMLImageElement && !img.hasAttribute('alt') &&
+        (img.src.startsWith('https://t.co/1/i/adsct?') ||
+         img.src.startsWith('https://analytics.twitter.com/1/i/adsct?'))) {
+      img.alt = '';
+    }
+  }
+  new MutationObserver(function (records) {
+    for (const record of records) {
+      if (record.type === 'attributes') markPixel(record.target);
+      for (const node of record.addedNodes) {
+        markPixel(node);
+        if (node.firstElementChild) node.querySelectorAll('img').forEach(markPixel);
+      }
+    }
+  }).observe(document.documentElement, {subtree: true, childList: true, attributeFilter: ['src']});
+})();
+!function(e,t,n,s,u,a){e.twq||(s=e.twq=function(){s.exe?s.exe.apply(s,arguments):s.queue.push(arguments);},s.version='1.1',s.queue=[],u=t.createElement(n),u.async=!0,u.src='https://static.ads-twitter.com/uwt.js',a=t.getElementsByTagName(n)[0],a.parentNode.insertBefore(u,a))}(window,document,'script');twq('config','recrv');`,
                             },
                         ],
                     };
@@ -148,7 +177,7 @@ module.exports = {
         navbar: {
             title: '',
             logo: {
-                alt: 'JMDT Logo',
+                alt: 'JMDT documentation home',
                 src: 'icons/jmdt_logo.svg',
                 srcDark: 'icons/jmdt_logo.svg',
             },
@@ -189,10 +218,8 @@ module.exports = {
 
         // ── SEO: Global default meta tags injected on every page ─────────────
         metadata: [
-            { name: 'description', content: 'JMDT is an EVM-compatible Layer 2 network that settles to Ethereum, with AVC consensus, the Ordo block builder, ThebeDB storage and Auspex STARK data-integrity proofs.' },
             { name: 'keywords', content: 'JMDT, Jupiter Meta Data Token, Ethereum Layer 2, EVM, AVC, Ordo, Auspex, STARK proofs, ThebeDB, Decentralized Identity, DID, L2 Blockchain, smart contracts, Web3' },
             { name: 'author', content: 'JupiterMetaLabs' },
-            { name: 'robots', content: 'index, follow' },
             // Open Graph defaults for all doc pages
             { property: 'og:type', content: 'website' },
             { property: 'og:site_name', content: 'JMDT Documentation' },
@@ -215,21 +242,20 @@ module.exports = {
                     editUrl: 'https://github.com/JupiterMetaLabs/docs/edit/main/',
                     // ── AEO: Breadcrumb structured data for every doc page ─────────
                     breadcrumbs: true,
-                    // ── Versioning: 2.0.x is what users see; 1.x is archived with
-                    //    Docusaurus's standard "unmaintained" banner on every page.
+                    // Keep archived versions accessible for historical reference.
                     lastVersion: '3.0.0',
                     versions: {
                         current: { label: 'Next (unreleased)', path: 'next' },
                         '3.0.0': { label: '3.0.0 (current)' },
-                        '2.0': { label: '2.0.x', banner: 'unmaintained' },
-                        '1.x': { label: '1.x (deprecated)', banner: 'unmaintained' },
+                        '2.0': { label: '2.0.x (unsupported)', banner: 'unmaintained' },
+                        '1.x': { label: '1.x (unsupported)', banner: 'unmaintained' },
                     },
                 },
                 // ── SEO: Sitemap auto-generation ─────────────────────────────────
                 sitemap: {
                     changefreq: 'weekly',
                     priority: 0.8,
-                    ignorePatterns: ['/tags/**'],
+                    ignorePatterns: ['/tags/**', '/docs/next/**'],
                     filename: 'sitemap.xml',
                 },
                 theme: {

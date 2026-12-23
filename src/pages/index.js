@@ -37,9 +37,12 @@ function NetworkPanel() {
   </section>;
 }
 
+const pageTitle = 'JMDT Documentation | Network and Developer Guides';
+const summary = 'Build on JMDT with guides for node setup, smart contracts and network configuration. Explore AVC consensus, Auspex proofs and Ethereum settlement.';
+
 export default function Home() {
   return (
-    <Layout title="JMDT Documentation" description="The Truth Layer for Verifiable Information — Ethereum Layer 2 blockchain with Zero-Knowledge Proofs and Decentralized Identity.">
+    <Layout>
 
       {/* SEO & Open Graph Meta Tags */}
       <Head>
@@ -54,8 +57,8 @@ gtag('config', 'G-8N3L9Z2Z9X');
         </script>
 
         {/* SEO Metadata */}
-        <title>JMDT — The Truth Layer for Verifiable Information</title>
-        <meta name="description" content="JMDT is an EVM-compatible Layer 2 network that settles to Ethereum, with AVC consensus, the Ordo block builder, ThebeDB storage and Auspex STARK data-integrity proofs." />
+        <title>{pageTitle}</title>
+        <meta name="description" content={summary} />
         <meta name="keywords" content="JMDT, Blockchain, Ethereum Layer 2, ZK Proofs, Web3, Decentralized Identity, L2 Blockchain, Smart Contracts, AVC consensus, JMDN node, Ordo, Auspex, STARK, Truth Layer, JupiterMetaLabs" />
         <meta name="author" content="JupiterMetaLabs" />
         <link rel="canonical" href="https://docs.jmdt.io/" />
@@ -65,8 +68,8 @@ gtag('config', 'G-8N3L9Z2Z9X');
         <link rel="apple-touch-icon" href="/img/Frame_12.png" />
 
         {/* Open Graph */}
-        <meta property="og:title" content="JMDT — The Truth Layer for Verifiable Information" />
-        <meta property="og:description" content="Privacy-preserving, scalable Ethereum Layer 2 blockchain with Zero-Knowledge Proofs and Decentralized Identity." />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={summary} />
         <meta property="og:url" content="https://docs.jmdt.io/" />
         <meta property="og:type" content="website" />
         <meta property="og:image" content="https://jmdt.io/og-new.png" />
@@ -75,8 +78,8 @@ gtag('config', 'G-8N3L9Z2Z9X');
 
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="JMDT — The Truth Layer for Verifiable Information" />
-        <meta name="twitter:description" content="Ethereum Layer 2 blockchain with ZK proofs, Decentralized Identity, and AVC consensus." />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={summary} />
         <meta name="twitter:image" content="https://jmdt.io/og-new.png" />
         <meta name="twitter:site" content="@JMDT" />
 
@@ -313,7 +316,6 @@ gtag('config', 'G-8N3L9Z2Z9X');
         <div className="guide-topics">{topics.map(([label,slug]) =>
           <Link key={slug} to={'/docs/'+slug}>{label}<span aria-hidden="true">→</span></Link>)}
         </div>
-        <div id="google_translate_element" />
       </main>
     </Layout>
   );
