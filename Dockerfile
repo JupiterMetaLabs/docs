@@ -49,5 +49,5 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 ENTRYPOINT ["docker-entrypoint.sh"]
 
 # Start serve on the PORT environment variable
-CMD ["sh", "-c", "serve -s build -l ${PORT}"]
+CMD ["sh", "-c", "serve build -l ${PORT}"]
 
