@@ -37,7 +37,7 @@ export default function ListingNotice() {
 
   return (
     <div
-      role="note"
+      role="region"
       aria-label="Official listing notice"
       style={{
         position: 'relative',

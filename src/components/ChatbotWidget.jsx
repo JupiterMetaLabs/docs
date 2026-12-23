@@ -7,7 +7,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { useHistory } from '@docusaurus/router';
-import MiniSearch from 'minisearch';
+
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 const SYSTEM_PROMPT = `
@@ -235,32 +235,25 @@ export default function ChatbotWidget() {
     localStorage.setItem('jmdt_recent_chats', JSON.stringify(recentChats));
   }, [recentChats]);
   
-  const miniSearchRef = useRef(
-    new MiniSearch({
-      fields: ['title', 'parentTitle', 'content', 'name'],
-      storeFields: ['title', 'parentTitle', 'content', 'name', 'anchor'],
-      searchOptions: {
-        boost: { title: 4, parentTitle: 2, name: 1 },
-        fuzzy: 0.2,
-        prefix: true
-      }
-    })
-  );
-
-  const indexLoadedRef = useRef(false);
+  const [searchIndex, setSearchIndex] = useState(null);
   useEffect(() => {
-    if (!isOpen || indexLoadedRef.current) return;
-    indexLoadedRef.current = true;
-    fetch('/docs-content.json')
-      .then(r => r.json())
-      .then(({ pages }) => {
-        if (pages && pages.length > 0) {
-          // Pages are already processed into sections by the indexing script
-          miniSearchRef.current.addAll(pages);
-        }
-      })
-      .catch(() => { indexLoadedRef.current = false; });
-  }, [isOpen]);
+    if (!isOpen || searchIndex) return;
+    const controller = new AbortController();
+    Promise.all([
+      import('minisearch'),
+      fetch('/docs-content.json', {signal: controller.signal}).then(r => r.json()),
+    ]).then(([{default: MiniSearch}, {pages}]) => {
+      if (controller.signal.aborted || !pages?.length) return;
+      const index = new MiniSearch({
+        fields: ['title', 'parentTitle', 'content', 'name'],
+        storeFields: ['title', 'parentTitle', 'content', 'name', 'anchor'],
+        searchOptions: {boost: {title: 4, parentTitle: 2, name: 1}, fuzzy: 0.2, prefix: true},
+      });
+      index.addAll(pages);
+      setSearchIndex(index);
+    }).catch(() => { /* Retry when search is reopened. */ });
+    return () => controller.abort();
+  }, [isOpen, searchIndex]);
 
   useEffect(() => {
     const handleGlobalKeyDown = (e) => {
@@ -280,13 +273,15 @@ export default function ChatbotWidget() {
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => inputRef.current?.focus(), 80);
-    } else {
-      document.body.style.overflow = '';
-      // No longer clearing query or view on close - persistence!
-    }
+    if (!isOpen) return;
+    const prior = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    inputRef.current?.focus({preventScroll: true});
+    return () => {
+      document.body.style.overflow = overflow;
+      if (prior?.isConnected) prior.focus({preventScroll: true});
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -316,10 +311,10 @@ export default function ChatbotWidget() {
     // Use raw query, let MiniSearch fuzzy and AI handle the rest
     const cleanQuery = query.trim();
 
-    const results = miniSearchRef.current.search(cleanQuery).slice(0, 6);
+    const results = (searchIndex?.search(cleanQuery) ?? []).slice(0, 6);
     setSearchResults(results);
     setSelectedIndex(0);
-  }, [query, view]);
+  }, [query, view, searchIndex]);
 
   // Helper to highlight matches in a string
   const HighlightText = ({ text }) => {
@@ -427,7 +422,7 @@ export default function ChatbotWidget() {
 
     const cleanQuery = userText.trim();
 
-    const searchResultsForAI = miniSearchRef.current.search(cleanQuery).slice(0, 4);
+    const searchResultsForAI = (searchIndex?.search(cleanQuery) ?? []).slice(0, 4);
     const relevantContext = searchResultsForAI
       .map(res => `=== ${res.parentTitle} > ${res.title} ===\n${res.content}`)
       .join('\n\n');
@@ -501,7 +496,7 @@ export default function ChatbotWidget() {
         });
       }
     }
-  }, [messages, apiKey, isStreaming]);
+  }, [messages, apiKey, isStreaming, searchIndex]);
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
@@ -571,7 +566,7 @@ export default function ChatbotWidget() {
       {isOpen && (
         <div style={styles.backdrop} data-lenis-prevent onClick={() => setIsOpen(false)}>
           {/* Width-lock wrapper — everything inside matches search bar width */}
-          <div style={styles.widthLock} onClick={e => e.stopPropagation()}>
+          <div role="dialog" aria-label="Documentation search" style={styles.widthLock} onClick={e => e.stopPropagation()}>
           {/* Search bar — standalone floating element */}
           <div style={styles.searchBar}>
             <div style={styles.searchHeader}>
@@ -607,14 +602,16 @@ export default function ChatbotWidget() {
                 >
                   <span style={styles.zaraChatBtnText}>ZARA CHAT</span>
                 </div>
+                <button type="button" aria-label="Close search" onClick={() => setIsOpen(false)}
+                  style={{border: 0, padding: 0, background: 'transparent'}}>
                 <img
                   src="/icons/close.svg"
                   alt="Close"
                   width="16"
                   height="16"
                   style={{ display: 'block', flexShrink: 0, cursor: 'pointer', opacity: 0.6 }}
-                  onClick={() => setIsOpen(false)}
                 />
+                </button>
               </div>
             </div>
           </div>
