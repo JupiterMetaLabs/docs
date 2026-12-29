@@ -8,7 +8,7 @@ keywords: [did:jmdt, DID method, W3C DID, JMDT DID, decentralized identifier]
 
 # The `did:jmdt` method
 
-Status: December 2026. Describes what JMDN v3.0.0-beta.7 does today. The `did:jmdt` method is registered with the W3C.
+Status: December 2026. Describes what JMDN v3.0 does today. The `did:jmdt` method is registered with the W3C.
 
 ## 1. Method name
 
@@ -45,13 +45,13 @@ There is no registration transaction. A JMDN node creates the DID record when an
 
 ### Read (resolve)
 
-Any JMDN node resolves a DID through its `DIDService` gRPC interface:
+Any JMDN node resolves a DID through its JSON-RPC method `jmdt_getDID(did)`, which returns the account the DID names (for example on `https://mainnetrpc.jmdt.io`), and through its `DIDService` gRPC interface:
 
 - `GetDID(did)` returns whether the DID exists and, if so, the account's public key, creation and update times, balance, nonce, metadata and account type.
 - `ListDIDs(limit, offset)` pages through known DIDs.
 - `GetDIDStats()` returns the total number of DIDs.
 
-Proposed, not yet built: a resolver builds a DID document from `GetDID`. The document's verification method is the account's secp256k1 key, expressed as its address (`EcdsaSecp256k1RecoveryMethod2020`, `blockchainAccountId` in CAIP-10 form `eip155:7000700:<address>` on mainnet).
+Built and available: the Universal Resolver driver [`uni-resolver-driver-did-jmdt`](https://github.com/JupiterMetaLabs/uni-resolver-driver-did-jmdt) builds a DID document from `jmdt_getDID`. The document's verification method is the account's secp256k1 key, expressed as its address (`EcdsaSecp256k1RecoveryMethod2020`, `blockchainAccountId` in CAIP-10 form `eip155:7000700:<address>` on mainnet).
 
 ### Update
 
