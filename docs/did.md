@@ -42,6 +42,10 @@ Each node exposes a gRPC DID service for looking up a DID by identifier or addre
 
 The `did:jmdt` method is registered with the W3C. The [method specification](/docs/did-jmdt-method) defines the syntax, the issuers, how identifiers are created and resolved, and their security and privacy properties.
 
+## Add DIDs to your dApp
+
+The [DID SDK for dApps](/docs/did-sdk) has tested Python, Go and JavaScript code that creates a wallet with its DID, builds a DID from a wallet address and looks a DID up on a node.
+
 ## Related
 
 - [`did:jmdt` method specification](/docs/did-jmdt-method)

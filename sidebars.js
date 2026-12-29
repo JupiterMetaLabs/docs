@@ -28,6 +28,7 @@ module.exports = {
         'settlement',
         'did',
         'did-jmdt-method',
+        'did-sdk',
         'tokenomics',
         {
           type: 'category',
