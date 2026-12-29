@@ -27,6 +27,8 @@ A DID has the form `did:jmdt:<provider>:<address>`. The provider is the part tha
 
 **Use `metamask`.** It is the value a node writes for every new account, whichever wallet made it, so it is the only one that resolves for a new address. With any other provider you get a well-formed identifier that your own app can store and compare, but a node answers `null` for it, even after the address receives JMDT.
 
+This applies to new `did:jmdt:superj:` DIDs too. SuperJ registers them in its own contract, which `jmdt_getDID` does not read today (checked 29 December 2026). A `superj` DID resolves only where the node already holds an account record with that DID.
+
 ## How it works
 
 ```mermaid
