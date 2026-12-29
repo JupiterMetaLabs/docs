@@ -1,7 +1,7 @@
 // Load .env file into process.env (falls back gracefully if file is missing)
 require('dotenv').config();
 
-// ── Generate docs-content.json for the AI chatbot ────────────────────────────
+// ── Generate docs-content.json for the docs search ───────────────────────────
 // Runs every time Docusaurus starts or builds. Reads all .md files from /docs
 // and writes them to /static/docs-content.json so the widget can fetch them.
 (function generateDocsContent() {
@@ -93,13 +93,6 @@ require('dotenv').config();
 
 module.exports = {
     title: 'JMDT Documentation',
-
-    // ── Chatbot Widget API Key ────────────────────────────────────────────────
-    // Add your Gemini API key to .env:  GEMINI_API_KEY=your_key_here
-    // .env is git-ignored — never commit it.
-    customFields: {
-        geminiApiKey: process.env.GEMINI_API_KEY || 'DT_GEMINI_API_KEY_PLACEHOLDER',
-    },
 
     tagline: 'EVM-compatible Layer 2 network that settles to Ethereum',
     url: 'https://docs.jmdt.io',

@@ -229,7 +229,7 @@ export default function JmdtHomeNeubrutalismBody() {
           </div>
 
           {/* Search bar — mobile only, sits above the card.
-              Opens the same Zara search/chat overlay as the floating FAB. */}
+              Opens the same search overlay as the navbar button. */}
           <div className="mobileSearchWrap">
             <button
               type="button"
