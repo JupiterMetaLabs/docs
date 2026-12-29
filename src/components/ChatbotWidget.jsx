@@ -2,14 +2,18 @@
  * ChatbotWidget.jsx
  * Unified Search & AI Guide (Zara) for JMDT Docs.
  * Full-screen modal UI with MiniSearch retrieval and Gemini chat.
+ *
+ * The chat is off (ZARA_ENABLED). It called Gemini straight from the browser,
+ * so its API key was public. Keep it off until the key lives on a server.
  */
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { useHistory } from '@docusaurus/router';
 
 
 // ─── Constants ──────────────────────────────────────────────────────────────
+const ZARA_ENABLED = false;
+
 const SYSTEM_PROMPT = `
 You are Zara, the official documentation search assistant for JMDT (docs.jmdt.io).
 
@@ -191,9 +195,7 @@ function MessageContent({ content }) {
 
 // ─── Main Widget ──────────────────────────────────────────────────────────────
 export default function ChatbotWidget() {
-  const { siteConfig } = useDocusaurusContext();
   const history = useHistory();
-  const apiKey = siteConfig.customFields?.geminiApiKey;
 
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState('search');
@@ -215,6 +217,7 @@ export default function ChatbotWidget() {
     } catch (e) { return []; }
   });
   const [recentChats, setRecentChats] = useState(() => {
+    if (!ZARA_ENABLED) return [];
     try {
       const saved = localStorage.getItem('jmdt_recent_chats');
       return saved ? JSON.parse(saved) : [];
@@ -232,6 +235,7 @@ export default function ChatbotWidget() {
     localStorage.setItem('jmdt_recent_docs', JSON.stringify(recentDocs));
   }, [recentDocs]);
   useEffect(() => {
+    if (!ZARA_ENABLED) return;
     localStorage.setItem('jmdt_recent_chats', JSON.stringify(recentChats));
   }, [recentChats]);
   
@@ -332,7 +336,7 @@ export default function ChatbotWidget() {
     return (
       <span>
         {parts.map((part, i) => 
-          pattern.test(part) ? (
+          i % 2 === 1 ? (
             <mark key={i} style={styles.highlight}>{part}</mark>
           ) : (
             <span key={i}>{part}</span>
@@ -357,7 +361,7 @@ export default function ChatbotWidget() {
   };
 
   const handleTriggerChat = (text = query) => {
-    if (!text.trim()) return;
+    if (!ZARA_ENABLED || !text.trim()) return;
     setQuery('');
     setView('chat');
     shouldScrollRef.current = true;
@@ -394,15 +398,7 @@ export default function ChatbotWidget() {
   };
 
   const sendMessage = useCallback(async (userText) => {
-    if (!userText.trim() || isStreaming) return;
-
-    if (!apiKey) {
-      setMessages(prev => [...prev, {
-        role: 'assistant',
-        content: '⚠️ **Gemini API key not configured.**',
-      }]);
-      return;
-    }
+    if (!ZARA_ENABLED || !userText.trim() || isStreaming) return;
 
     const userMsg = { role: 'user', content: userText };
     setMessages(prev => [...prev, userMsg]);
@@ -428,7 +424,7 @@ export default function ChatbotWidget() {
       .join('\n\n');
 
     try {
-      const res = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
+      const res = await fetch(GEMINI_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: abortRef.current.signal,
@@ -496,7 +492,10 @@ export default function ChatbotWidget() {
         });
       }
     }
-  }, [messages, apiKey, isStreaming, searchIndex]);
+  }, [messages, isStreaming, searchIndex]);
+
+  // The "Ask Zara" row, when shown, sits above the search results.
+  const askRows = ZARA_ENABLED && query ? 1 : 0;
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
@@ -513,14 +512,14 @@ export default function ChatbotWidget() {
     if (view === 'search') {
       const isInitial = !query.trim();
       const initialItemsCount = recentDocs.length + recentChats.length;
-      const totalItems = isInitial ? initialItemsCount : (searchResults.length + (query ? 1 : 0));
+      const totalItems = isInitial ? initialItemsCount : (searchResults.length + askRows);
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev + 1) % totalItems);
+        if (totalItems) setSelectedIndex(prev => (prev + 1) % totalItems);
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev - 1 + totalItems) % totalItems);
+        if (totalItems) setSelectedIndex(prev => (prev - 1 + totalItems) % totalItems);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (isInitial) {
@@ -528,6 +527,7 @@ export default function ChatbotWidget() {
              handleNavigate(recentDocs[selectedIndex]);
             } else {
               const chatText = recentChats[selectedIndex - recentDocs.length];
+              if (!chatText) return;
               setQuery(chatText);
               setView('chat');
               setSelectedIndex(0);
@@ -545,10 +545,10 @@ export default function ChatbotWidget() {
               }, 100);
             }
         } else {
-          if (query && selectedIndex === 0) {
+          if (askRows && selectedIndex === 0) {
             handleTriggerChat();
           } else {
-            const result = searchResults[query ? selectedIndex - 1 : selectedIndex];
+            const result = searchResults[selectedIndex - askRows];
             if (result) handleNavigate(result);
           }
         }
@@ -580,7 +580,7 @@ export default function ChatbotWidget() {
               <input
                 ref={inputRef}
                 style={styles.searchInput}
-                aria-label="Search documentation or ask Zara"
+                aria-label={ZARA_ENABLED ? 'Search documentation or ask Zara' : 'Search documentation'}
                 placeholder={view === 'chat' ? "Ask Zara another question..." : "Search docs..."}
                 value={query}
                 onChange={e => {
@@ -589,7 +589,7 @@ export default function ChatbotWidget() {
                 onKeyDown={handleKeyDown}
               />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexShrink: 0 }}>
-                <div
+                {ZARA_ENABLED && <div
                   style={{
                     ...styles.zaraChatBtn,
                     ...((!query.trim() && view === 'search') ? styles.zaraChatBtnDisabled : {}),
@@ -601,7 +601,7 @@ export default function ChatbotWidget() {
                   }}
                 >
                   <span style={styles.zaraChatBtnText}>ZARA CHAT</span>
-                </div>
+                </div>}
                 <button type="button" aria-label="Close search" onClick={() => setIsOpen(false)}
                   style={{border: 0, padding: 0, background: 'transparent'}}>
                 <img
@@ -619,8 +619,8 @@ export default function ChatbotWidget() {
           {/* Content — separate floating card below the search bar */}
           <div className="jmdt-no-scroll" style={styles.contentBody} onClick={e => e.stopPropagation()}>
               {view === 'search' ? (
-                <div style={styles.resultsList}>
-                  {query && (
+                <div className="jmdt-no-scroll" data-lenis-prevent style={styles.resultsList}>
+                  {askRows > 0 && (
                     <div
                       style={{...styles.askAiItem, ...(selectedIndex === 0 ? styles.selectedItem : {})}}
                       onClick={() => handleTriggerChat()}
@@ -631,6 +631,22 @@ export default function ChatbotWidget() {
                         <div style={styles.askAiSub}>Instant answers from documentation</div>
                       </div>
                     </div>
+                  )}
+                  {searchResults.map((res, i) => (
+                    <div
+                      key={res.id}
+                      style={{...styles.resultItem, ...(selectedIndex === i + askRows ? styles.selectedItem : {})}}
+                      onClick={() => handleNavigate(res)}
+                    >
+                      <div style={{minWidth: 0}}>
+                        <div style={styles.resultTitle}><HighlightText text={res.title} /></div>
+                        <div style={styles.resultSnippet}><HighlightText text={getSnippet(res.content, query)} /></div>
+                        <div style={styles.resultPath}>{res.parentTitle}</div>
+                      </div>
+                    </div>
+                  ))}
+                  {searchIndex && query.trim() && searchResults.length === 0 && (
+                    <div style={styles.noResults}>No results in the docs.</div>
                   )}
                 </div>
               ) : (
@@ -667,9 +683,9 @@ export default function ChatbotWidget() {
               <span><span style={styles.key}>↵</span> SELECT</span>
               <span><span style={styles.key}>ESC</span> CLOSE</span>
             </div>
-            <div style={styles.poweredBy}>
+            {ZARA_ENABLED && <div style={styles.poweredBy}>
               Powered by <span style={styles.brand}>Zara AI</span>
-            </div>
+            </div>}
           </div>
         </div>
       )}
@@ -774,7 +790,8 @@ const styles = {
   },
   emptyState: { padding: '8px 10px' },
   recentLabel: { fontSize: '12px', color: 'rgba(255,255,255,0.3)', fontWeight: 600, padding: '12px 12px 8px' },
-  resultsList: { display: 'flex', flexDirection: 'column' },
+  resultsList: { display: 'flex', flexDirection: 'column', overflowY: 'auto', maxHeight: 'calc(100vh - 280px)', scrollbarWidth: 'none' },
+  noResults: { fontSize: '12px', color: 'rgba(255,255,255,0.6)', padding: '12px 16px' },
   resultItem: {
     padding: '12px 16px',
     borderRadius: '10px',
