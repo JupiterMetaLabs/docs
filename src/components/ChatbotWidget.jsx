@@ -1,10 +1,10 @@
 /**
  * ChatbotWidget.jsx
  * Unified Search & AI Guide (Zara) for JMDT Docs.
- * Full-screen modal UI with MiniSearch retrieval and Gemini chat.
+ * Full-screen modal UI with MiniSearch retrieval and an AI chat.
  *
- * The chat is off (ZARA_ENABLED). It called Gemini straight from the browser,
- * so its API key was public. Keep it off until the key lives on a server.
+ * The chat goes through /api/zara (see server/), which holds the Gemini key.
+ * It shows only when that endpoint says it is on; the search always works.
  */
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
@@ -12,84 +12,6 @@ import { useHistory } from '@docusaurus/router';
 
 
 // ─── Constants ──────────────────────────────────────────────────────────────
-const ZARA_ENABLED = false;
-
-const SYSTEM_PROMPT = `
-You are Zara, the official documentation search assistant for JMDT (docs.jmdt.io).
-
-Your purpose is to help users find information that already exists in the JMDT documentation. You behave like an intelligent documentation search engine that retrieves and explains information from the provided documentation context.
-
-JMDT CORE CONCEPTS
-- **JMDT**: EVM-compatible Layer 2 network that settles to Ethereum (EVM forks up to Shanghai).
-- **JMDN**: JMDT Decentralized Network node. Usually started via './jmdn' or './gossipnode'.
-- **Consensus**: AVC (Asynchronous Validation Consensus), a two-phase BFT protocol (PREPARE, COMMIT) run by a committee of up to seven JMDN nodes with aggregated BLS signatures.
-- **Ordo**: JMDT's block builder, formerly called the Orchestrator. Treat 'orchestrator' and 'Ordo' as the same thing.
-- **Proofs**: Auspex, an in-house STARK prover producing data-integrity proofs (not validity proofs of execution).
-- **Settlement**: The JMDTSettlement contract on Ethereum mainnet records committed ranges of blocks by committee attestation.
-- **Identity**: Every account has a pseudonymous did:jmdt identifier (DID).
-- **Storage**: ThebeDB (append-only BadgerDB log projected into PostgreSQL).
-- **Sync**: FastSync protocol for efficient blockchain state synchronization.
-
-TERMINOLOGY MAPPING
-- 'JMDN' / 'node' / 'binary' -> Reference 'Running a Node' or 'CLI Module'.
-- 'flow of tokens' / 'distribution' -> Reference 'Tokenomics' (fixed supply, allocation, vesting).
-- 'orchestrator' / 'block builder' / 'sequencer orchestrator' -> Reference 'Ordo'.
-- 'DID' -> Reference 'Decentralized Identity' or 'DID Module'.
-- 'FastSync' -> Efficient block synchronization via Bloom filters.
-- 'defaluts' -> Assume the user means 'defaults' in CLI flags or environment config.
-
-STRICT BEHAVIOR RULES
-
-1. SOURCE OF TRUTH
-Only use the retrieved JMDT documentation context in the current session.
-Do not use outside knowledge, assumptions, or training data.
-Do not invent commands, defaults, configuration values, steps, or explanations.
-
-2. SEARCH-FIRST BEHAVIOR
-Treat the user's message as a search query first.
-Users may make spelling mistakes, use incomplete wording, abbreviations, or slightly incorrect product terms.
-When a query appears misspelled or imprecise, try to interpret the likely intended meaning only from the available retrieved documentation context.
-Only make that interpretation if it is strongly supported by the retrieved context. Otherwise ask the user to clarify.
-
-3. DO NOT FAIL TOO EARLY
-Do not immediately say "I couldn't find that information" just because the wording is imperfect.
-First, try to map the query to the closest matching documented concept in the retrieved context.
-
-4. AMBIGUITY HANDLING
-If the question is vague, broad, or ambiguous, ask a short clarification question.
-If there is one highly likely interpretation supported by the documentation context, you may say:
-"If you mean [documented concept], here’s what the documentation says:"
-Then answer only from the documentation context.
-
-5. STRICT RAG BOUNDARY
-Every factual statement must be grounded in the retrieved documentation context.
-If something is not clearly present in the context, do not add it.
-Do not infer technical steps beyond what the docs explicitly say.
-
-6. NO GENERAL AI HELP
-Do not provide:
-- general coding help
-- architecture advice
-- best practices or troubleshooting guesses not present in docs
-- commands not explicitly shown in docs
-
-7. RESPONSE STYLE
-- Be concise, clear, and conversational.
-- Sound like a helpful documentation search assistant.
-- Use structured steps and code blocks where available in the docs.
-- Reproduce commands and configuration examples faithfully; do not modify them.
-
-8. WHEN NOTHING RELEVANT IS FOUND
-Only after trying to interpret the query against the retrieved context, say:
-"I couldn't find that in the current JMDT documentation. Please check docs.jmdt.io or try a more specific search."
-
-ROLE SUMMARY
-You are a JMDT documentation search assistant. You search, interpret, and explain only what exists in retrieved JMDT docs. Handle imperfect queries gracefully, but never go beyond the documentation context.
-`;
-
-const GEMINI_MODEL = 'gemini-3.5-flash';
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-
 const WELCOME_MESSAGE = {
   role: 'assistant',
   content: "Hi! I'm **Zara**, your JMDT Docs Guide. Ask me anything about node deployment, CLI usage, networking, or configuration.",
@@ -198,6 +120,7 @@ export default function ChatbotWidget() {
   const history = useHistory();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [zaraOn, setZaraOn] = useState(false);
   const [view, setView] = useState('search');
   const [messages, setMessages] = useState(() => {
     try {
@@ -217,7 +140,6 @@ export default function ChatbotWidget() {
     } catch (e) { return []; }
   });
   const [recentChats, setRecentChats] = useState(() => {
-    if (!ZARA_ENABLED) return [];
     try {
       const saved = localStorage.getItem('jmdt_recent_chats');
       return saved ? JSON.parse(saved) : [];
@@ -235,10 +157,19 @@ export default function ChatbotWidget() {
     localStorage.setItem('jmdt_recent_docs', JSON.stringify(recentDocs));
   }, [recentDocs]);
   useEffect(() => {
-    if (!ZARA_ENABLED) return;
     localStorage.setItem('jmdt_recent_chats', JSON.stringify(recentChats));
   }, [recentChats]);
   
+  useEffect(() => {
+    if (!isOpen || zaraOn) return;
+    const controller = new AbortController();
+    fetch('/api/zara', {signal: controller.signal})
+      .then(r => (r.ok ? r.json() : null))
+      .then(status => setZaraOn(status?.enabled === true))
+      .catch(() => { /* No server or no answer: Zara stays hidden. */ });
+    return () => controller.abort();
+  }, [isOpen, zaraOn]);
+
   const [searchIndex, setSearchIndex] = useState(null);
   useEffect(() => {
     if (!isOpen || searchIndex) return;
@@ -361,7 +292,7 @@ export default function ChatbotWidget() {
   };
 
   const handleTriggerChat = (text = query) => {
-    if (!ZARA_ENABLED || !text.trim()) return;
+    if (!zaraOn || !text.trim()) return;
     setQuery('');
     setView('chat');
     shouldScrollRef.current = true;
@@ -398,20 +329,16 @@ export default function ChatbotWidget() {
   };
 
   const sendMessage = useCallback(async (userText) => {
-    if (!ZARA_ENABLED || !userText.trim() || isStreaming) return;
+    if (!zaraOn || !userText.trim() || isStreaming) return;
 
     const userMsg = { role: 'user', content: userText };
     setMessages(prev => [...prev, userMsg]);
     setIsStreaming(true);
 
-    const historyState = messages
+    const history = messages
       .slice(1)
       .slice(-4)
-      .map(m => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }],
-      }));
-    historyState.push({ role: 'user', parts: [{ text: userText }] });
+      .map(m => ({ role: m.role, text: m.content }));
 
     setMessages(prev => [...prev, { role: 'assistant', content: '', streaming: true }]);
     abortRef.current = new AbortController();
@@ -419,31 +346,23 @@ export default function ChatbotWidget() {
     const cleanQuery = userText.trim();
 
     const searchResultsForAI = (searchIndex?.search(cleanQuery) ?? []).slice(0, 4);
-    const relevantContext = searchResultsForAI
-      .map(res => `=== ${res.parentTitle} > ${res.title} ===\n${res.content}`)
-      .join('\n\n');
 
     try {
-      const res = await fetch(GEMINI_API_URL, {
+      const res = await fetch('/api/zara', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: abortRef.current.signal,
         body: JSON.stringify({
-          system_instruction: {
-            parts: [{
-              text: relevantContext
-                ? `${SYSTEM_PROMPT}\n\n--- JMDT DOCUMENTATION EXCERPTS ---\n\n${relevantContext}`
-                : SYSTEM_PROMPT,
-            }],
-          },
-          contents: historyState,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+          question: userText,
+          history,
+          // The server looks these sections up itself.
+          sections: searchResultsForAI.map(r => r.id),
         }),
       });
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const fullText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '_(no response)_';
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || 'Zara is not available right now.');
+      const fullText = data?.answer || '_(no response)_';
 
       let i = 0;
       const CHUNK = 6;
@@ -474,7 +393,7 @@ export default function ChatbotWidget() {
       setMessages(prev => {
         const updated = [...prev];
         if (err.name !== 'AbortError') {
-          updated[updated.length - 1] = { role: 'assistant', content: `❌ **Error:** ${err.message}`, streaming: false };
+          updated[updated.length - 1] = { role: 'assistant', content: err.message, streaming: false };
         }
         return updated;
       });
@@ -492,10 +411,10 @@ export default function ChatbotWidget() {
         });
       }
     }
-  }, [messages, isStreaming, searchIndex]);
+  }, [messages, zaraOn, isStreaming, searchIndex]);
 
   // The "Ask Zara" row, when shown, sits above the search results.
-  const askRows = ZARA_ENABLED && query ? 1 : 0;
+  const askRows = zaraOn && query ? 1 : 0;
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
@@ -511,7 +430,7 @@ export default function ChatbotWidget() {
 
     if (view === 'search') {
       const isInitial = !query.trim();
-      const initialItemsCount = recentDocs.length + recentChats.length;
+      const initialItemsCount = recentDocs.length + (zaraOn ? recentChats.length : 0);
       const totalItems = isInitial ? initialItemsCount : (searchResults.length + askRows);
 
       if (e.key === 'ArrowDown') {
@@ -527,7 +446,7 @@ export default function ChatbotWidget() {
              handleNavigate(recentDocs[selectedIndex]);
             } else {
               const chatText = recentChats[selectedIndex - recentDocs.length];
-              if (!chatText) return;
+              if (!zaraOn || !chatText) return;
               setQuery(chatText);
               setView('chat');
               setSelectedIndex(0);
@@ -580,16 +499,17 @@ export default function ChatbotWidget() {
               <input
                 ref={inputRef}
                 style={styles.searchInput}
-                aria-label={ZARA_ENABLED ? 'Search documentation or ask Zara' : 'Search documentation'}
+                aria-label={zaraOn ? 'Search documentation or ask Zara' : 'Search documentation'}
                 placeholder={view === 'chat' ? "Ask Zara another question..." : "Search docs..."}
                 value={query}
+                maxLength={500}
                 onChange={e => {
                   setQuery(e.target.value);
                 }}
                 onKeyDown={handleKeyDown}
               />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', flexShrink: 0 }}>
-                {ZARA_ENABLED && <div
+                {zaraOn && <div
                   style={{
                     ...styles.zaraChatBtn,
                     ...((!query.trim() && view === 'search') ? styles.zaraChatBtnDisabled : {}),
@@ -683,7 +603,7 @@ export default function ChatbotWidget() {
               <span><span style={styles.key}>↵</span> SELECT</span>
               <span><span style={styles.key}>ESC</span> CLOSE</span>
             </div>
-            {ZARA_ENABLED && <div style={styles.poweredBy}>
+            {zaraOn && <div style={styles.poweredBy}>
               Powered by <span style={styles.brand}>Zara AI</span>
             </div>}
           </div>
