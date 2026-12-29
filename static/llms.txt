@@ -1,6 +1,6 @@
 # JMDT Documentation — llms.txt
 # https://llmstxt.org — Standard for AI/LLM crawler guidance
-# Last updated: 2026-12-15
+# Last updated: 2026-12-29
 # Source of truth: JMDT Whitepaper v3.0 (December 2026)
 
 # ── About this site ──────────────────────────────────────────────────────────
@@ -103,6 +103,10 @@ Summary: did:jmdt identifiers — format, issuers, creation on first transfer, a
 ## did:jmdt Method Specification
 URL: https://docs.jmdt.io/docs/did-jmdt-method
 Summary: The did:jmdt DID method specification.
+
+## DID SDK for dApps
+URL: https://docs.jmdt.io/docs/did-sdk
+Summary: Python, Go and JavaScript code for dApps: create a wallet with its did:jmdt identifier, build a DID from an existing address, look one up with jmdt_getDID. Only the metamask provider resolves on a node for new accounts.
 
 ## Tokenomics
 URL: https://docs.jmdt.io/docs/tokenomics

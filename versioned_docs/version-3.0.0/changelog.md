@@ -13,6 +13,14 @@ status claims (roadmap, network overviews) carry their own dates.
 
 ---
 
+## 2026-12-29 — DID SDK for dApps
+
+New page: [DID SDK for dApps](/docs/did-sdk). Python, Go and JavaScript code to create a
+wallet with its `did:jmdt` identifier, build a DID from an existing wallet address and look
+a DID up with `jmdt_getDID`.
+
+---
+
 ## 2026-12-15 — Aligned with Whitepaper v3.0; Orchestrator renamed to Ordo
 
 The documentation now follows the **JMDT Whitepaper v3.0 (December 2026)**, which describes
