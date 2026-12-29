@@ -26,6 +26,9 @@ RUN npm install -g serve
 # Copy built static files from builder
 COPY --from=builder /app/build ./build
 
+# Copy the web server: static site plus the /api/zara endpoint
+COPY server ./server
+
 # Copy entrypoint script
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
@@ -48,6 +51,6 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 
-# Start serve on the PORT environment variable
-CMD ["sh", "-c", "serve build -l ${PORT}"]
+# Listens on PORT and runs `serve` for the static files
+CMD ["node", "server/index.mjs"]
 
