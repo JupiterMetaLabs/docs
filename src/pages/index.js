@@ -4,13 +4,13 @@ import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
 
 const tracks = [
-  ['Understand the network', 'Explore the layers and follow a transaction from submission to settlement.', 'architecture'],
-  ['Deploy a contract', 'Check EVM support and start building on the test network.', 'smart-contract'],
-  ['Run a node', 'Review prerequisites, configure the node and follow the bootstrap process.', 'running-a-node'],
+  ['Send a test transaction', 'Fund a temporary account and check its receipt with Python.', 'intro#send-a-test-transaction'],
+  ['Inspect a block', 'Follow a transaction through Ordo, committee votes and Ethereum settlement.', 'transaction-lifecycle'],
+  ['Run a node', 'Check hardware requirements, configure JMDN and start syncing.', 'running-a-node'],
 ];
 
 const topics = [
-  ['Transaction lifecycle', 'transaction-lifecycle'], ['Ordo', 'ordo'], ['AVC consensus', 'bft'],
+  ['Architecture', 'architecture'], ['Smart contracts', 'smart-contract'], ['Transaction lifecycle', 'transaction-lifecycle'], ['Ordo', 'ordo'], ['AVC consensus', 'bft'],
   ['Auspex proofs', 'zk'], ['Ethereum settlement', 'settlement'], ['Decentralised identity', 'did'],
   ['Tokenomics', 'tokenomics'], ['Chain upgrades', 'chain-upgrade-2026'], ['Change log', 'changelog'],
 ];
@@ -19,13 +19,15 @@ function NetworkPanel() {
   const [network, choose] = useState('testnet');
   const [note, setNote] = useState('');
   const rpc = 'https://' + network + 'rpc.jmdt.io';
+  const chain = network === 'testnet' ? 8000800 : 7000700;
+  const request = JSON.stringify({jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: []}, null, 2);
   return <section className="guide-network" aria-label="Network settings">
     <div className="guide-toggle">
       {['testnet','mainnet'].map(n => <button key={n} aria-pressed={n === network}
         onClick={() => { choose(n); setNote(''); }}>{n === 'testnet' ? 'Testnet' : 'Mainnet'}</button>)}
     </div>
     <dl>
-      <dt>Chain ID</dt><dd>{network === 'testnet' ? '8000800' : '7000700'}</dd>
+      <dt>Chain ID</dt><dd>{chain}</dd>
       <dt>RPC endpoint</dt><dd><code>{rpc}</code></dd>
     </dl>
     <button className="copy-rpc" onClick={async () => {
@@ -34,6 +36,14 @@ function NetworkPanel() {
     }}>Copy RPC</button>
     <span role="status">{note}</span>
     <Link to={'/docs/' + network + '/' + network + '-overview'}>View {network} settings →</Link>
+    <details className="rpc-example">
+      <summary>Check the chain ID with JSON-RPC</summary>
+      <p>POST to <code>{rpc}</code> with <code>Content-Type: application/json</code>.</p>
+      <pre><code>{request}</code></pre>
+      <p>Expected response for {network}</p>
+      <pre><code>{JSON.stringify({jsonrpc: '2.0', id: 1, result: '0x' + chain.toString(16)}, null, 2)}</code></pre>
+      <p>If the result differs, check the RPC URL before signing. For a “method not found” error (-32601), verify the spelling of <code>eth_chainId</code>.</p>
+    </details>
   </section>;
 }
 
@@ -299,18 +309,17 @@ gtag('config', 'G-8N3L9Z2Z9X');
       <main className="guide">
         <section className="guide-hero">
           <div>
-            <span className="guide-label">JMDT Documentation</span>
-            <h1>Build on JMDT.</h1>
-            <p>Connect to the network, deploy an application or inspect how JMDT records commitments on Ethereum.</p>
-            <Link className="guide-start" to="/docs/intro">Get started</Link>
-            <a href="https://explorer.jmdt.io">Explorer →</a>
+            <h1>JMDT documentation</h1>
+            <p>Start on testnet with free tJMDT. Switch to mainnet settings when you’re ready to connect to the live network.</p>
+            <Link className="guide-start" to="/docs/intro">Network overview</Link>
+            <a href="https://explorer.jmdt.io" target="_blank" rel="noopener noreferrer">Explorer →</a>
           </div>
           <NetworkPanel />
         </section>
-        <h2>Where would you like to start?</h2>
-        <div className="guide-paths">{tracks.map(([title, description, slug], i) =>
+        <h2>Developer guides</h2>
+        <div className="guide-paths">{tracks.map(([title, description, slug]) =>
           <Link key={slug} to={'/docs/'+slug}>
-            <span className="guide-label">0{i+1}</span><h3>{title}</h3><p>{description}</p>
+            <h3>{title}</h3><p>{description}</p>
           </Link>)}</div>
         <h2>Protocol reference</h2>
         <div className="guide-topics">{topics.map(([label,slug]) =>
